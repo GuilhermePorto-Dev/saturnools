@@ -1,69 +1,159 @@
-import Image from "next/image";
+"use client";
+import styles from "./page.module.css";
+import Navbar from "../components/Navbar";
+
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+
+    <main className={styles.main}>
+
+      <section className={styles.hero}>
+        <Navbar links={[{ label: "Em Destaque", href: "#destaque" }, { label: "Ferramentas", href: "#ferramentas" }, { label: "Sobre", href: "#sobre" }, { label: "Planos", href: "/planos" }]} />
+
+        <div className={styles.hero_content}>
+          <h2 className={styles.hero_title}>Ferramentas que fazem mais.</h2>
+          <p className={styles.hero_description}>
+            Uma coleção de ferramentas simples, rápidas e inteligentes para facilitar<br /> seu dia.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div id="destaque" className={styles.area_cards}>
+          <h2 className={styles.destaque}>Em destaque.</h2>
+          <div className={styles.destaque_cards}>
+
+            <div className={styles.cards}>
+              <p className={styles.card_title}>Removedor <br />de Fundo</p>
+              <img src="/images/logo removedor de fundo.png" alt="Logo" className={styles.card_image} />
+              <div className={styles.card_button} onClick={() => window.location.href = "/removedor-de-fundo"}>Usar
+                <i className={"fa-solid fa-arrow-right-long"}></i>
+              </div>
+            </div>
+
+            <div className={styles.cards}>
+              <p className={styles.card_title}> <br />Texto ➡️​ Áudio</p>
+              <img src="/images/logo texto para audio.png" alt="Logo" className={styles.card_image} />
+              <div className={styles.card_button} onClick={() => window.location.href = "/texto-voz"}>Usar
+                <i className={"fa-solid fa-arrow-right-long"}></i>
+              </div>
+            </div>
+
+            <div className={styles.cards}>
+              <p className={styles.card_title}>Gerador <br /> de QR Code</p>
+              <img src="/images/saturnools-qr-code.png" alt="Logo" className={styles.card_image} />
+              <div className={styles.card_button} onClick={() => window.location.href = "/gerador-de-qr-code"}>Usar
+                <i className={"fa-solid fa-arrow-right-long"}></i>
+              </div>
+            </div>
+          </div>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section id="ferramentas"className={styles.tools_container}>
+        <h2 className={styles.title}>Todas as ferramentas.</h2>
+
+        <div className={styles.tools_table}>
+
+
+          <div className={styles.table_header}>
+            <div className={styles.col_icon}></div>
+            <div className={styles.col_name_title}>Ferramenta</div>
+            <div className={styles.col_category_title}>Categoria</div>
+          </div>
+
+          <div className={styles.table_row} onClick={() => window.location.href = "/removedor-de-fundo"}>
+            <div className={styles.col_icon}>🪄</div>
+            <div className={styles.col_name}>Removedor de fundos</div>
+            <div className={styles.col_category}>Imagem</div>
+          </div>
+
+          <div className={styles.table_row} onClick={() => window.location.href = "/texto-voz"}>
+            <div className={styles.col_icon}>🎙️</div>
+            <div className={styles.col_name}>Texto → Voz</div>
+            <div className={styles.col_category}>IA / Áudio</div>
+          </div>
+
+          <div className={styles.table_row} onClick={() => window.location.href = "/gerador-de-prompts"}>
+            <div className={styles.col_icon}>🤖</div>
+            <div className={styles.col_name}>Gerador de prompts</div>
+            <div className={styles.col_category}>IA</div>
+          </div>
+
+          <div className={styles.table_row} onClick={() => window.location.href = "/gerador-de-qr-code"}>
+            <div className={styles.col_icon}>📲</div>
+            <div className={styles.col_name}>Gerador de QR Code</div>
+            <div className={styles.col_category}>Utilidades</div>
+          </div>
+
+          <div className={styles.table_row} onClick={() => window.location.href = "/compressor-de-imagem"}>
+            <div className={styles.col_icon}>🖼️</div>
+            <div className={styles.col_name}>Compressor de imagem</div>
+            <div className={styles.col_category}>Imagem</div>
+          </div>
+
+          <div className={styles.table_row} onClick={() => window.location.href = "/redimensionador-de-imagem"}>
+            <div className={styles.col_icon}>📐</div>
+            <div className={styles.col_name}>Redimensionador de imagem</div>
+            <div className={styles.col_category}>Imagem</div>
+          </div>
+
+          <div className={styles.table_row} onClick={() => window.location.href = "/gerador-de-paleta"}>
+            <div className={styles.col_icon}>🎨</div>
+            <div className={styles.col_name}>Gerador de paleta</div>
+            <div className={styles.col_category}>Design</div>
+          </div>
+
+          <div className={styles.table_row} onClick={() => window.location.href = "/json-formatter"}>
+            <div className={styles.col_icon}>💻</div>
+            <div className={styles.col_name}>JSON Formatter</div>
+            <div className={styles.col_category}>Desenvolvimento</div>
+          </div>
+
+          <div className={styles.table_row} onClick={() => window.location.href = "/gerador-de-nomes"}>
+            <div className={styles.col_icon}>🔤</div>
+            <div className={styles.col_name}>Gerador de nomes</div>
+            <div className={styles.col_category}>Criatividade</div>
+          </div>
+
+          <div className={styles.table_row} onClick={() => window.location.href = "/gerador-de-legendas"}>
+            <div className={styles.col_icon}>📱</div>
+            <div className={styles.col_name}>Gerador de legendas</div>
+            <div className={styles.col_category}>IA / Social</div>
+          </div>
+
+        </div>
+      </section>
+
+      <section id="sobre"className={styles.description}>
+        <div className={styles.description_content}>
+          <div className={styles.left_content}>
+            <h2 className={styles.title_left}>Pequenas ferramentas <br /> Grandes possibilidades</h2>
+            <p className={styles.description_left}>O <span>SATURNOOLS</span> nasceu de uma ideia simples: colocar ferramentas úteis em um só lugar, sem complicação.</p>
+            <p className={styles.description_left_down}>Remover o fundo de uma imagem, melhorar um texto, gerar uma paleta, formatar um JSON ou transformar texto em voz — tarefas pequenas que, muitas vezes, fazem a gente perder tempo procurando a ferramenta certa.</p>
+          </div>
+          <div className={styles.right_content}>
+            <h2 className={styles.title_right}>🪐 Feito para ser simples</h2>
+            <p className={styles.title_description_right}><br />Rápido</p>
+            <p className={styles.description_right}>Ferramentas diretas ao ponto, sem caminhos desnecessários.</p>
+            <p className={styles.title_description_right}>Útil</p>
+            <p className={styles.description_right}>Cada ferramenta existe para resolver um problema real.</p>
+            <p className={styles.title_description_right}>Em constante evolução</p>
+            <p className={styles.description_right}>O SATURNOOLS está sempre ganhando novas ferramentas e ideias.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.chamado}>
+        <h2 className={styles.title_chamado}>🚀<br />​Entre em órbita! </h2>
+        <p className={styles.description_chamado}>Receba novidades, novas ferramentas <br /> e atualizações do SATURNOOLS.</p>
+        <button className={styles.button_cadastre} onClick={() => window.location.href = "/cadastre-se"}>Cadastre-se!</button>
+      </section>
+
+      <section className={styles.rodape}>
+        <p className={styles.description_rodape}>© 2026 SATURNOOLS. Todos os direitos reservados.</p>
+      </section>
+    </main >
+
+
   );
 }

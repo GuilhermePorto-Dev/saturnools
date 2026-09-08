@@ -1,0 +1,259 @@
+.page {
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 24px 36px 26px;
+  color: var(--color-text);
+  background:
+    radial-gradient(circle at 50% 42%, rgba(0, 102, 160, 0.08), transparent 34%),
+    var(--color-bg);
+}
+
+.backgroundGlow {
+  position: absolute;
+  top: -280px;
+  left: 50%;
+  width: 650px;
+  height: 650px;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translateX(-50%);
+  background: rgba(0, 102, 160, 0.16);
+  filter: blur(100px);
+}
+
+.header,
+.content,
+.footer {
+  position: relative;
+  z-index: 1;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.logo {
+  display: block;
+  width: 135px;
+  height: auto;
+}
+
+.backLink,
+.forgotLink,
+.signupLink {
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.backLink:hover,
+.forgotLink:hover,
+.signupLink:hover {
+  color: var(--color-text);
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+.card {
+  width: 100%;
+  max-width: 456px;
+  padding: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(24, 35, 51, 0.96), rgba(13, 20, 31, 0.96));
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(0, 102, 160, 0.05);
+}
+
+.intro {
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.intro h1 {
+  margin-bottom: 10px;
+  font-size: clamp(30px, 4vw, 36px);
+  font-weight: 700;
+}
+
+.intro p {
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 21px;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.fieldGroup label {
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.passwordLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.forgotLink {
+  font-size: 12px;
+}
+
+.fieldGroup input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 15px;
+  border: 1px solid var(--color-border-alt);
+  border-radius: 10px;
+  outline: none;
+  color: var(--color-text);
+  background: rgba(0, 0, 0, 0.32);
+  font-size: 14px;
+  caret-color: var(--color-accent-hover);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.fieldGroup input::placeholder {
+  color: #64748b;
+}
+
+.fieldGroup input:focus {
+  border-color: #0066a0;
+  box-shadow: 0 0 0 3px rgba(0, 102, 160, 0.18);
+}
+
+.submitButton {
+  min-height: 48px;
+  margin-top: 5px;
+  border: none;
+  border-radius: 11.7px;
+  color: var(--color-text);
+  background: linear-gradient(135deg, #0066a0, #004d7a);
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 700;
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.submitButton:hover {
+  background: linear-gradient(135deg, var(--color-accent-hover), #0066a0);
+  transform: translateY(-2px);
+}
+
+.submitButton:active {
+  transform: translateY(0);
+}
+
+.submitButton:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.statusMessage {
+  min-height: 18px;
+  margin-top: 17px;
+  color: #f39aa3;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.signupText {
+  margin-top: 27px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.signupLink {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.footer {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 16px 20px 20px;
+  }
+
+  .logo {
+    width: 110px;
+  }
+
+  .backLink {
+    font-size: 12px;
+  }
+
+  .content {
+    padding: 36px 0;
+  }
+
+  .card {
+    padding: 32px 24px;
+  }
+}
+
+@media (max-width: 380px) {
+  .backLink {
+    font-size: 0;
+  }
+
+  .backLink svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .card {
+    padding: 28px 18px;
+  }
+
+  .passwordLabel {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+}

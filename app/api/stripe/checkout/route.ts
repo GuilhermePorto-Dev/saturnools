@@ -1,0 +1,70 @@
+import { getAuthenticatedSupabase } from "@/lib/supabase/server";
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { stripeRequest } from "@/lib/stripe/server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function POST(request: Request) {
+  const priceId = process.env.STRIPE_PLUS_PRICE_ID;
+  const appUrl = process.env.NEXT_PUBLIC_SITE_URL;
+
+  if (!priceId || !appUrl || !process.env.STRIPE_SECRET_KEY || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return Response.json({ error: "A assinatura ainda não está configurada no servidor." }, { status: 503 });
+  }
+
+  let user;
+  let client;
+  try {
+    ({ user, client } = await getAuthenticatedSupabase(request.headers.get("authorization")));
+  } catch (error) {
+    console.error("Stripe checkout authentication failed", error);
+    return Response.json({ error: "Não foi possível validar sua sessão." }, { status: 401 });
+  }
+
+  if (!user) return Response.json({ error: "Você precisa estar autenticado para assinar o Plus.", code: "AUTH_REQUIRED" }, { status: 401 });
+  try {
+    const { data: planData, error: planError } = await client?.rpc("get_my_plan_limits") ?? { data: null, error: new Error("Plan lookup unavailable.") };
+    if (planError) throw planError;
+    const planRow = Array.isArray(planData) ? planData[0] : planData;
+    if (planRow?.is_plus) return Response.json({ error: "Sua conta já possui o plano Plus.", code: "ALREADY_PLUS" }, { status: 409 });
+    const admin = getSupabaseAdmin();
+    const { data: existing } = await admin.from("subscriptions").select("stripe_customer_id").eq("user_id", user.id).maybeSingle();
+
+    let customerId = existing?.stripe_customer_id;
+    if (!customerId) {
+      if (user.email) {
+        const customers = await stripeRequest(`customers?email=${encodeURIComponent(user.email)}&limit=10`);
+        const existingCustomer = (customers.data ?? []).find((customer: { email?: string; metadata?: { user_id?: string } }) => customer.metadata?.user_id === user.id || customer.email === user.email);
+        customerId = existingCustomer?.id;
+      }
+    }
+    if (!customerId) {
+      const customerParams = new URLSearchParams({ "metadata[user_id]": user.id });
+      if (user.email) customerParams.set("email", user.email);
+      const customer = await stripeRequest("customers", "POST", customerParams);
+      customerId = customer.id;
+    }
+    await admin.from("subscriptions").upsert({ user_id: user.id, stripe_customer_id: customerId }, { onConflict: "user_id" });
+
+    const form = new URLSearchParams({
+    mode: "subscription",
+    "line_items[0][price]": priceId,
+    "line_items[0][quantity]": "1",
+    success_url: `${appUrl.replace(/\/$/, "")}/planos?checkout=success`,
+    cancel_url: `${appUrl.replace(/\/$/, "")}/planos?checkout=cancelled`,
+    customer: customerId,
+    client_reference_id: user.id,
+    "metadata[user_id]": user.id,
+    "metadata[plan]": "plus",
+    "subscription_data[metadata][user_id]": user.id,
+    "subscription_data[metadata][plan]": "plus",
+    });
+    const session = await stripeRequest("checkout/sessions", "POST", form);
+    if (!session.url) return Response.json({ error: "Não foi possível iniciar o checkout. Tente novamente." }, { status: 502 });
+    return Response.json({ url: session.url });
+  } catch (error) {
+    console.error("Stripe checkout request failed", { code: (error as { code?: string })?.code });
+    return Response.json({ error: "Não foi possível conectar ao checkout. Tente novamente." }, { status: 502 });
+  }
+}

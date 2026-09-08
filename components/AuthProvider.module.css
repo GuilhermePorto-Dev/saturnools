@@ -1,0 +1,20 @@
+.backdrop { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.75); }
+.modal { position: relative; width: min(100%, 420px); max-height: calc(100dvh - 32px); overflow: auto; padding: 30px; border: 1px solid #16485c; border-radius: 16px; color: #f8fafc; background: #111827; box-shadow: 0 24px 70px rgba(0,0,0,.5); }
+.close { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 32px; height: 32px; border: 0; color: #94a3b8; background: transparent; cursor: pointer; }
+.eyebrow { color: #8edbff; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+.modal h2 { margin-top: 8px; font-size: 23px; line-height: 1.2; }
+.modal > p:not(.eyebrow) { margin-top: 10px; color: #94a3b8; font-size: 13px; line-height: 1.5; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 22px; padding: 4px; border-radius: 10px; background: #182333; }
+.tabs button { padding: 10px; border: 0; border-radius: 7px; color: #94a3b8; background: transparent; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.tabs .activeTab { color: #fff; background: #0066a0; }
+.form { display: grid; gap: 13px; margin-top: 18px; }
+.form label { display: grid; gap: 6px; color: #cbd5e1; font-size: 12px; font-weight: 600; }
+.form input { width: 100%; min-height: 42px; padding: 0 11px; border: 1px solid #334155; border-radius: 8px; outline: none; color: #f8fafc; background: #030507; font: inherit; }
+.form input:focus { border-color: #087ab8; box-shadow: 0 0 0 3px rgba(0,102,160,.18); }
+.submit { min-height: 43px; margin-top: 4px; border: 0; border-radius: 9px; color: #fff; background: #0066a0; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.submit:disabled { cursor: wait; opacity: .65; }
+.choiceActions { display: grid; gap: 10px; margin-top: 23px; }
+.secondary { min-height: 43px; border: 1px solid #334155; border-radius: 9px; color: #cbd5e1; background: #182333; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.status { color: #fca5a5 !important; }
+.close:focus-visible, .tabs button:focus-visible, .form input:focus-visible, .submit:focus-visible { outline: 2px solid #8edbff; outline-offset: 3px; }
+@media (max-width: 480px) { .modal { padding: 27px 22px; } }
