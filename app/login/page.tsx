@@ -10,6 +10,8 @@ import styles from "./page.module.css";
 
 export default function LoginPage() {
   const router = useRouter();
+  const [isRecoveryRequest, setIsRecoveryRequest] = useState(false);
+  const [recoveryEmail, setRecoveryEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
@@ -25,6 +27,20 @@ export default function LoginPage() {
 
     if (!supabase) {
       setStatusMessage("Configure o Supabase no arquivo .env.local antes de entrar.");
+      setIsSubmitting(false);
+      return;
+    }
+
+    if (isRecoveryRequest) {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/alterar-senha`,
+      });
+
+      if (error) {
+        setStatusMessage("Não foi possível enviar o link de recuperação. Tente novamente.");
+      } else {
+        setStatusMessage("Se o e-mail estiver cadastrado, você receberá um link para redefinir sua senha.");
+      }
       setIsSubmitting(false);
       return;
     }
@@ -66,8 +82,8 @@ export default function LoginPage() {
         <div className={styles.card}>
           <div className={styles.intro}>
             <span className={styles.eyebrow}>Bem-vindo de volta</span>
-            <h1 id="login-title">Entrar</h1>
-            <p>Acesse suas ferramentas e continue de onde parou.</p>
+            <h1 id="login-title">{isRecoveryRequest ? "Redefinir senha" : "Entrar"}</h1>
+            <p>{isRecoveryRequest ? "Enviaremos um link seguro para o seu e-mail." : "Acesse suas ferramentas e continue de onde parou."}</p>
           </div>
 
           <form className={styles.form} onSubmit={handleSubmit}>
@@ -77,18 +93,20 @@ export default function LoginPage() {
                 id="email"
                 name="email"
                 type="email"
+                value={recoveryEmail}
+                onChange={(event) => setRecoveryEmail(event.target.value)}
                 placeholder="voce@exemplo.com"
                 autoComplete="email"
                 required
               />
             </div>
 
-            <div className={styles.fieldGroup}>
+            {!isRecoveryRequest && <div className={styles.fieldGroup}>
               <div className={styles.passwordLabel}>
                 <label htmlFor="password">Senha</label>
-                <Link href="#" className={styles.forgotLink}>
+                <button type="button" className={styles.forgotLink} onClick={() => { setIsRecoveryRequest(true); setStatusMessage(""); }}>
                   Esqueci minha senha
-                </Link>
+                </button>
               </div>
               <input
                 id="password"
@@ -98,14 +116,20 @@ export default function LoginPage() {
                 autoComplete="current-password"
                 required
               />
-            </div>
+            </div>}
 
             <button type="submit" className={styles.submitButton} disabled={isSubmitting}>
-              {isSubmitting ? "Entrando..." : "Entrar"}
+              {isSubmitting ? "Enviando..." : isRecoveryRequest ? "Enviar link de recuperação" : "Entrar"}
             </button>
           </form>
 
           <p className={styles.statusMessage} aria-live="polite">{statusMessage}</p>
+
+          {isRecoveryRequest && <p className={styles.signupText}>
+            <button type="button" className={styles.forgotLink} onClick={() => { setIsRecoveryRequest(false); setStatusMessage(""); }}>
+              Voltar para entrar
+            </button>
+          </p>}
 
           <p className={styles.signupText}>
             Ainda não tem uma conta?{" "}

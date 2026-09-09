@@ -8,6 +8,8 @@ import { useRouter } from "next/navigation";
 import { getSupabaseClient } from "../../lib/supabase/client";
 import styles from "../login/page.module.css";
 
+const RECOVERY_FLOW_KEY = "saturnools:password-recovery";
+
 export default function ChangePasswordPage() {
   const router = useRouter();
   const [isCheckingSession, setIsCheckingSession] = useState(() => Boolean(getSupabaseClient()));
@@ -22,12 +24,51 @@ export default function ChangePasswordPage() {
     const supabase = getSupabaseClient();
     if (!supabase) return undefined;
     let mounted = true;
-    supabase.auth.getSession().then(({ data: { session } }) => { if (mounted) { setHasRecoverySession(Boolean(session)); setIsCheckingSession(false); } });
+
+    const hasRecoveryMarker = () => {
+      try {
+        return sessionStorage.getItem(RECOVERY_FLOW_KEY) === "active";
+      } catch {
+        return false;
+      }
+    };
+
+    const clearRecoveryMarker = () => {
+      try {
+        sessionStorage.removeItem(RECOVERY_FLOW_KEY);
+      } catch {
+        // A indisponibilidade do storage não deve interromper o fluxo de auth.
+      }
+    };
+
+    const markRecoveryFlow = () => {
+      try {
+        sessionStorage.setItem(RECOVERY_FLOW_KEY, "active");
+      } catch {
+        // A sessão do Supabase continua sendo a fonte de autenticação.
+      }
+    };
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return;
-      if (event === "PASSWORD_RECOVERY" || session) setHasRecoverySession(Boolean(session));
+
+      if (event === "PASSWORD_RECOVERY" && session) {
+        markRecoveryFlow();
+        setHasRecoverySession(true);
+      } else if (event === "SIGNED_OUT") {
+        clearRecoveryMarker();
+        setHasRecoverySession(false);
+      }
+
       setIsCheckingSession(false);
     });
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!mounted) return;
+      setHasRecoverySession(Boolean(session && hasRecoveryMarker()));
+      setIsCheckingSession(false);
+    });
+
     return () => { mounted = false; subscription.unsubscribe(); };
   }, []);
 
@@ -36,10 +77,11 @@ export default function ChangePasswordPage() {
     if (password.length < 6) { setStatusMessage("A senha deve ter pelo menos 6 caracteres."); return; }
     if (password !== confirmation) { setStatusMessage("As senhas não coincidem."); return; }
     const supabase = getSupabaseClient();
-    if (!supabase || isSubmitting) return;
+    if (!supabase || isSubmitting || !hasRecoverySession) return;
     setIsSubmitting(true); setStatusMessage("");
     const { error } = await supabase.auth.updateUser({ password });
     if (error) { setStatusMessage("Não foi possível atualizar sua senha. Solicite um novo link e tente novamente."); setIsSubmitting(false); return; }
+    try { sessionStorage.removeItem(RECOVERY_FLOW_KEY); } catch { /* ignore */ }
     setIsSuccess(true); setStatusMessage("Senha atualizada com sucesso. Redirecionando para sua conta...");
     window.setTimeout(() => router.replace("/dashboard/conta"), 1200);
   }

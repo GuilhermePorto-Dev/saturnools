@@ -54,6 +54,14 @@
   transition: color var(--transition-fast);
 }
 
+.forgotLink {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
 .backLink {
   display: inline-flex;
   align-items: center;
