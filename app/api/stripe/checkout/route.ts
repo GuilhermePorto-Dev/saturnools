@@ -3,6 +3,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { stripeRequest } from "@/lib/stripe/server";
 import { ensureStripePriceConfig } from "@/lib/stripe/config";
 import { requireApiRateLimit } from "@/lib/security/rate-limit";
+import { requireActiveAccount } from "@/lib/account/lifecycle";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,12 +23,14 @@ export async function POST(request: Request) {
     stage = "authentication";
     ({ user, client } = await getAuthenticatedSupabase(request.headers.get("authorization")));
   } catch (error) {
+    if ((error as { code?: string })?.code === "ACCOUNT_PENDING_DELETION") return Response.json({ error: "Sua conta está bloqueada e programada para exclusão.", code: "ACCOUNT_PENDING_DELETION" }, { status: 423 });
     console.error("Stripe checkout authentication failed", error);
     return Response.json({ error: "Não foi possível validar sua sessão." }, { status: 401 });
   }
 
   if (!user) return Response.json({ error: "Você precisa estar autenticado para assinar o Plus.", code: "AUTH_REQUIRED" }, { status: 401 });
   try {
+    await requireActiveAccount(user.id);
     stage = "billing_config";
     await ensureStripePriceConfig();
     stage = "rate_limit";

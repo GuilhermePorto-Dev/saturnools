@@ -1,6 +1,12 @@
-import { createClient } from "@supabase/supabase-js";
 import { getAuthenticatedSupabase } from "@/lib/supabase/server";
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { getAccountLifecycle } from "@/lib/account/lifecycle";
+import { getStripeClient } from "@/lib/stripe/server";
+import { syncStripeSubscription } from "@/lib/stripe/subscription";
 import { requireApiRateLimit } from "@/lib/security/rate-limit";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   const authorization = request.headers.get("authorization");
@@ -16,17 +22,37 @@ export async function POST(request: Request) {
   }
   if (!user) return Response.json({ error: "Não autenticado." }, { status: 401 });
 
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!serviceRoleKey || !supabaseUrl) return Response.json({ error: "Exclusão de conta não configurada no servidor. Adicione SUPABASE_SERVICE_ROLE_KEY (ou SUPABASE_SECRET_KEY) ao ambiente." }, { status: 503 });
+  const existing = await getAccountLifecycle(user.id);
+  if (existing.status === "pending_deletion") return Response.json({ success: true, lifecycle: existing });
 
-  const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data: files, error: filesError } = await admin.storage.from("saved-items").list(user.id, { limit: 1000 });
-  if (!filesError && files?.length) {
-    const { error: removeFilesError } = await admin.storage.from("saved-items").remove(files.map((file) => `${user.id}/${file.name}`));
-    if (removeFilesError) return Response.json({ error: "Não foi possível remover os arquivos salvos da conta." }, { status: 500 });
+  const admin = getSupabaseAdmin();
+  const { data: subscription, error: subscriptionError } = await admin.from("subscriptions")
+    .select("stripe_customer_id, stripe_subscription_id, status, cancel_at_period_end, current_period_end")
+    .eq("user_id", user.id).maybeSingle();
+  if (subscriptionError) return Response.json({ error: "Não foi possível consultar sua assinatura." }, { status: 503 });
+
+  let subscriptionSyncPending = false;
+  if (subscription?.stripe_subscription_id && !["canceled", "incomplete_expired"].includes(subscription.status) && !subscription.cancel_at_period_end) {
+    try {
+      const stripe = getStripeClient();
+      const updated = await stripe.subscriptions.update(subscription.stripe_subscription_id, { cancel_at_period_end: true });
+      try { await syncStripeSubscription(admin, updated, user.id, subscription.stripe_customer_id, undefined, true); } catch { subscriptionSyncPending = true; }
+    } catch (error) {
+      console.error("Could not schedule Stripe cancellation", error);
+      return Response.json({ error: "Não foi possível agendar o cancelamento da assinatura. A conta não foi bloqueada." }, { status: 502 });
+    }
   }
-  const { error } = await admin.auth.admin.deleteUser(user.id);
-  if (error) return Response.json({ error: "Não foi possível excluir a conta." }, { status: 500 });
-  return Response.json({ success: true });
+
+  const requestedAt = new Date();
+  const scheduledAt = new Date(requestedAt.getTime() + 30 * 24 * 60 * 60 * 1000);
+  const { data: lifecycle, error } = await admin.from("account_lifecycle").upsert({
+    user_id: user.id,
+    status: "pending_deletion",
+    deletion_requested_at: requestedAt.toISOString(),
+    scheduled_deletion_at: scheduledAt.toISOString(),
+    restored_at: null,
+    updated_at: requestedAt.toISOString(),
+  }, { onConflict: "user_id" }).select("user_id, status, deletion_requested_at, scheduled_deletion_at, restored_at").single();
+  if (error) return Response.json({ error: "Não foi possível programar a exclusão da conta." }, { status: 500 });
+  return Response.json({ success: true, subscriptionSyncPending, lifecycle });
 }

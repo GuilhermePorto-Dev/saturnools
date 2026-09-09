@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { getSupabaseClient } from '../lib/supabase/client';
 import { signOutUser } from '../lib/supabase/auth';
 import styles from './AuthProvider.module.css';
@@ -17,6 +18,7 @@ function writePending(value) {
 }
 
 export function AuthProvider({ children }) {
+  const router = useRouter();
   const [user, setUser] = useState(null);
   const [isAuthLoading, setIsAuthLoading] = useState(() => Boolean(getSupabaseClient()));
   const [authRequest, setAuthRequest] = useState(null);
@@ -40,14 +42,22 @@ export function AuthProvider({ children }) {
   const requireAuth = useCallback(async ({ action, tool, context } = {}, callback) => {
     const supabase = getSupabaseClient();
     const { data } = supabase ? await supabase.auth.getSession() : { data: { session: null } };
-    if (data.session?.user) return callback?.(data.session);
+    if (data.session?.user) {
+      const lifecycleResponse = await fetch('/api/account/status', { headers: { Authorization: `Bearer ${data.session.access_token}` } });
+      const lifecycleData = await lifecycleResponse.json().catch(() => null);
+      if (lifecycleData?.lifecycle?.status === 'pending_deletion') {
+        router.replace('/dashboard/conta');
+        return undefined;
+      }
+      return callback?.(data.session);
+    }
 
     const request = { action: action || 'ação protegida', tool: tool || document.title, route: `${window.location.pathname}${window.location.search}`, context: context || {} };
     writePending({ action: request.action, tool: request.tool, route: request.route });
     setAuthRequest(request);
     setPendingCallback(() => callback);
     return undefined;
-  }, []);
+  }, [router]);
 
   const closeAuth = useCallback(() => {
     setAuthRequest(null);

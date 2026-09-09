@@ -39,14 +39,21 @@ export default function DashboardNavigation({ children }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [user, setUser] = useState(null);
+  const [accountLifecycle, setAccountLifecycle] = useState(null);
+  const [isReactivating, setIsReactivating] = useState(false);
 
   useEffect(() => {
     const supabase = getSupabaseClient();
     if (!supabase) return undefined;
 
     let isMounted = true;
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
       if (isMounted) setUser(session?.user ?? null);
+      if (session?.access_token) {
+        const response = await fetch("/api/account/status", { headers: { Authorization: `Bearer ${session.access_token}` } });
+        const result = await response.json().catch(() => null);
+        if (isMounted && response.ok) setAccountLifecycle(result?.lifecycle ?? null);
+      }
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -59,6 +66,20 @@ export default function DashboardNavigation({ children }) {
       subscription.unsubscribe();
     };
   }, []);
+
+  async function reactivateAccount() {
+    if (isReactivating) return;
+    const supabase = getSupabaseClient();
+    const { data } = await supabase?.auth.getSession() ?? { data: { session: null } };
+    if (!data.session?.access_token) return router.replace("/login");
+    setIsReactivating(true);
+    const response = await fetch("/api/account/reactivate", { method: "POST", headers: { Authorization: `Bearer ${data.session.access_token}` } });
+    if (response.ok) {
+      setAccountLifecycle(null);
+      window.location.reload();
+    }
+    setIsReactivating(false);
+  }
 
   useEffect(() => {
     function closeProfileOnOutsideClick(event) {
@@ -150,7 +171,19 @@ export default function DashboardNavigation({ children }) {
             )}
           </div>
         </header>
-        {children}
+        {accountLifecycle?.status === "pending_deletion" ? (
+          <main className={styles.blockedAccount}>
+            <div className={styles.blockedCard}>
+              <Sparkles size={24} aria-hidden="true" />
+              <p className={styles.blockedKicker}>Conta bloqueada</p>
+              <h1>Sua conta será excluída em breve</h1>
+              <p>Você não pode usar ferramentas, salvar resultados ou acessar seus arquivos durante o processo de exclusão.</p>
+              {accountLifecycle.scheduled_deletion_at && <strong>Exclusão prevista para {new Intl.DateTimeFormat("pt-BR", { dateStyle: "long" }).format(new Date(accountLifecycle.scheduled_deletion_at))}.</strong>}
+              <button type="button" className={styles.reactivateButton} onClick={() => void reactivateAccount()} disabled={isReactivating}>{isReactivating ? "Reativando..." : "Reativar minha conta"}</button>
+              <button type="button" className={styles.blockedSignOut} onClick={handleSignOut}>Sair</button>
+            </div>
+          </main>
+        ) : children}
       </section>
     </>
   );

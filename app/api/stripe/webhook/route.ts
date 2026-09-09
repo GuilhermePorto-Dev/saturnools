@@ -14,6 +14,12 @@ async function findUserId(admin: any, object: any, customerId?: string) {
   return data?.user_id || null;
 }
 
+async function hasRetainedBilling(admin: any, customerId?: string) {
+  if (!customerId) return false;
+  const { data } = await admin.from("account_billing_retention").select("stripe_customer_id").eq("stripe_customer_id", customerId).maybeSingle();
+  return Boolean(data);
+}
+
 async function syncSubscription(admin: any, subscription: any, userId: string, customerId?: string, event?: any, force = false) {
   await syncStripeSubscription(admin, subscription, userId, customerId, event, force);
 }
@@ -57,12 +63,18 @@ export async function POST(request: Request) {
       if (object?.mode === "subscription" && object.subscription) {
         subscription = typeof object.subscription === "string" ? await stripeRequest(`subscriptions/${object.subscription}`) : object.subscription;
         const userId = await findUserId(admin, object, customerId);
-        if (!userId) throw Object.assign(new Error("Subscription user mapping unavailable."), { code: "USER_MAPPING_MISSING" });
+        if (!userId) {
+          if (await hasRetainedBilling(admin, customerId)) return Response.json({ received: true, retained: true });
+          throw Object.assign(new Error("Subscription user mapping unavailable."), { code: "USER_MAPPING_MISSING" });
+        }
         await syncSubscription(admin, subscription, userId, customerId, event);
       }
     } else if (["customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted"].includes(event.type)) {
       const userId = await findUserId(admin, object, customerId);
-      if (!userId) throw Object.assign(new Error("Subscription user mapping unavailable."), { code: "USER_MAPPING_MISSING" });
+      if (!userId) {
+        if (await hasRetainedBilling(admin, customerId)) return Response.json({ received: true, retained: true });
+        throw Object.assign(new Error("Subscription user mapping unavailable."), { code: "USER_MAPPING_MISSING" });
+      }
       if (subscription) await syncSubscription(admin, subscription, userId, customerId, event);
     } else if (["invoice.paid", "invoice.payment_failed"].includes(event.type)) {
       const userId = await findUserId(admin, object, customerId);
@@ -71,6 +83,7 @@ export async function POST(request: Request) {
         subscription = await stripeRequest(`subscriptions/${subscriptionId}`);
         await syncSubscription(admin, subscription, userId, customerId, event);
       } else if (subscriptionId) {
+        if (await hasRetainedBilling(admin, customerId)) return Response.json({ received: true, retained: true });
         throw Object.assign(new Error("Subscription user mapping unavailable."), { code: "USER_MAPPING_MISSING" });
       }
     }

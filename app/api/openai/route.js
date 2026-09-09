@@ -13,6 +13,7 @@ import {
 } from "@/lib/openai/instructions";
 import { getPlanLimits } from "@/lib/plan/limits";
 import { requireApiRateLimit } from "@/lib/security/rate-limit";
+import { requireActiveAccount } from "@/lib/account/lifecycle";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,7 +34,11 @@ export async function POST(request) {
         { status: 401 },
       );
     }
+    await requireActiveAccount(authenticated.user.id);
   } catch (error) {
+    if (error?.code === "ACCOUNT_PENDING_DELETION") {
+      return Response.json({ error: "Sua conta está bloqueada e programada para exclusão.", code: error.code }, { status: 423 });
+    }
     if (error?.code === "SUPABASE_NOT_CONFIGURED") {
       return Response.json(
         { error: "A autenticação do Supabase não está configurada no servidor." },
