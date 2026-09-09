@@ -1,6 +1,8 @@
 import { getAuthenticatedSupabase } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { stripeRequest } from "@/lib/stripe/server";
+import { ensureStripePriceConfig } from "@/lib/stripe/config";
+import { requireApiRateLimit } from "@/lib/security/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,6 +26,8 @@ export async function POST(request: Request) {
 
   if (!user) return Response.json({ error: "Você precisa estar autenticado para assinar o Plus.", code: "AUTH_REQUIRED" }, { status: 401 });
   try {
+    await ensureStripePriceConfig();
+    await requireApiRateLimit(client, "stripe-checkout", 3, 600);
     const { data: planData, error: planError } = await client?.rpc("get_my_plan_limits") ?? { data: null, error: new Error("Plan lookup unavailable.") };
     if (planError) throw planError;
     const planRow = Array.isArray(planData) ? planData[0] : planData;
@@ -64,6 +68,7 @@ export async function POST(request: Request) {
     if (!session.url) return Response.json({ error: "Não foi possível iniciar o checkout. Tente novamente." }, { status: 502 });
     return Response.json({ url: session.url });
   } catch (error) {
+    if ((error as { code?: string })?.code === "RATE_LIMIT_REACHED") return Response.json({ error: "Muitas requisições. Tente novamente em instantes.", code: (error as { code?: string }).code }, { status: 429, headers: { "Retry-After": String((error as { retryAfter?: number }).retryAfter ?? 60) } });
     console.error("Stripe checkout request failed", { code: (error as { code?: string })?.code });
     return Response.json({ error: "Não foi possível conectar ao checkout. Tente novamente." }, { status: 502 });
   }

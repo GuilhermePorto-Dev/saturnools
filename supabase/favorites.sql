@@ -35,7 +35,7 @@ as $$
 declare max_items integer;
 begin
   perform pg_advisory_xact_lock(hashtext(new.user_id::text));
-  select case when public.is_plus_subscription(status, current_period_end, cancel_at_period_end) then 10 else 5 end
+  select case when public.is_plus_subscription(status, current_period_end, cancel_at_period_end, stripe_price_id) then 10 else 5 end
     into max_items from public.subscriptions where user_id = new.user_id;
   max_items := coalesce(max_items, 5);
   if (select count(*) from public.user_favorites where user_id = new.user_id) >= max_items then

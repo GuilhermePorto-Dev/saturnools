@@ -3,6 +3,8 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getAuthenticatedSupabase } from "@/lib/supabase/server";
 import { getStripeClient } from "@/lib/stripe/server";
 import { syncStripeSubscription } from "@/lib/stripe/subscription";
+import { ensureStripePriceConfig } from "@/lib/stripe/config";
+import { requireApiRateLimit } from "@/lib/security/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,6 +13,8 @@ export async function POST(request: Request) {
   try {
     const { client, user } = await getAuthenticatedSupabase(request.headers.get("authorization"));
     if (!client || !user) return Response.json({ error: "Autenticação necessária.", code: "AUTH_REQUIRED" }, { status: 401 });
+    await ensureStripePriceConfig();
+    await requireApiRateLimit(client, "stripe-cancel", 5, 60);
 
     const admin = getSupabaseAdmin();
     const { data: subscription, error } = await admin.from("subscriptions")
@@ -47,6 +51,7 @@ export async function POST(request: Request) {
       },
     });
   } catch (error: any) {
+    if (error?.code === "RATE_LIMIT_REACHED") return Response.json({ error: "Muitas requisições. Tente novamente em instantes.", code: error.code }, { status: 429, headers: { "Retry-After": String(error.retryAfter ?? 60) } });
     console.error("Stripe cancellation request failed", { code: error?.code });
     return Response.json({ error: "Não foi possível agendar o cancelamento da assinatura." }, { status: 500 });
   }

@@ -1,12 +1,16 @@
 import { createClient } from "@supabase/supabase-js";
 import { getAuthenticatedSupabase } from "@/lib/supabase/server";
+import { requireApiRateLimit } from "@/lib/security/rate-limit";
 
 export async function POST(request: Request) {
   const authorization = request.headers.get("authorization");
   let user;
   try {
-    ({ user } = await getAuthenticatedSupabase(authorization));
+    const authenticated = await getAuthenticatedSupabase(authorization);
+    user = authenticated.user;
+    if (authenticated.client) await requireApiRateLimit(authenticated.client, "account-delete", 2, 3600);
   } catch (error) {
+    if ((error as { code?: string })?.code === "RATE_LIMIT_REACHED") return Response.json({ error: "Muitas requisições. Tente novamente em instantes.", code: (error as { code?: string }).code }, { status: 429, headers: { "Retry-After": String((error as { retryAfter?: number }).retryAfter ?? 3600) } });
     console.error("Account deletion authentication failed", error);
     return Response.json({ error: "Não foi possível verificar sua sessão." }, { status: 503 });
   }

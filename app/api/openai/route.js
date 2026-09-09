@@ -12,9 +12,12 @@ import {
   MAX_GENERATOR_INPUT_CHARACTERS,
 } from "@/lib/openai/instructions";
 import { getPlanLimits } from "@/lib/plan/limits";
+import { requireApiRateLimit } from "@/lib/security/rate-limit";
+import { ensureStripePriceConfig } from "@/lib/stripe/config";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+const MAX_REQUEST_BODY_BYTES = 32 * 1024;
 
 export async function POST(request) {
   let supabase;
@@ -46,14 +49,55 @@ export async function POST(request) {
     );
   }
 
+  try {
+    await ensureStripePriceConfig();
+  } catch (error) {
+    console.error("Stripe price configuration lookup failed", error);
+    return Response.json(
+      { error: "A configuração de assinatura não está disponível no servidor." },
+      { status: 503 },
+    );
+  }
+
   let body;
 
   try {
-    body = await request.json();
+    const contentLength = Number(request.headers.get("content-length") ?? 0);
+    if (contentLength > MAX_REQUEST_BODY_BYTES) {
+      return Response.json(
+        { error: "A requisição excede o tamanho máximo permitido." },
+        { status: 413 },
+      );
+    }
+
+    const rawBody = await request.arrayBuffer();
+    if (rawBody.byteLength > MAX_REQUEST_BODY_BYTES) {
+      return Response.json(
+        { error: "A requisição excede o tamanho máximo permitido." },
+        { status: 413 },
+      );
+    }
+    body = JSON.parse(new TextDecoder().decode(rawBody));
   } catch {
     return Response.json(
       { error: "O corpo da requisição deve ser um JSON válido." },
       { status: 400 },
+    );
+  }
+
+  try {
+    await requireApiRateLimit(supabase, "openai", 10, 60);
+  } catch (error) {
+    if (error?.code === "RATE_LIMIT_REACHED") {
+      return Response.json(
+        { error: "Muitas requisições. Tente novamente em instantes.", code: error.code },
+        { status: 429, headers: { "Retry-After": String(error.retryAfter ?? 60) } },
+      );
+    }
+    console.error("OpenAI rate limit check failed", error?.cause ?? error);
+    return Response.json(
+      { error: "Não foi possível verificar o limite de requisições." },
+      { status: 503 },
     );
   }
 
