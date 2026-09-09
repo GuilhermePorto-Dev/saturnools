@@ -4,3 +4,4 @@ import { createRouteMetadata, RouteTitleLayout } from "../route-title-layout";
 export const metadata = createRouteMetadata(PAGE_TITLES["/alterar-senha"]);
 
 export default RouteTitleLayout;
+
