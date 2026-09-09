@@ -13,7 +13,6 @@ import {
 } from "@/lib/openai/instructions";
 import { getPlanLimits } from "@/lib/plan/limits";
 import { requireApiRateLimit } from "@/lib/security/rate-limit";
-import { ensureStripePriceConfig } from "@/lib/stripe/config";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -46,16 +45,6 @@ export async function POST(request) {
     return Response.json(
       { error: "Não foi possível validar sua sessão." },
       { status: 401 },
-    );
-  }
-
-  try {
-    await ensureStripePriceConfig();
-  } catch (error) {
-    console.error("Stripe price configuration lookup failed", error);
-    return Response.json(
-      { error: "A configuração de assinatura não está disponível no servidor." },
-      { status: 503 },
     );
   }
 
