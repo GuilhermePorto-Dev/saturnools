@@ -392,13 +392,13 @@ Caso exista uma assinatura ativa no momento da exclusão, ela poderá ser cancel
 
 Para dúvidas, solicitações, problemas técnicos, questões relacionadas à assinatura ou outras solicitações relacionadas ao Saturnools, o usuário poderá entrar em contato através de:
 
-**E-mail:** [contato@saturnools.com](mailto:contato@saturnools.com)
+**E-mail:** [hello.saturnools@gmail.com](mailto:hello.saturnools@gmail.com)
 
 ## 4.2. Privacidade e dados pessoais
 
 Para solicitações relacionadas especificamente ao tratamento de dados pessoais, o usuário poderá utilizar:
 
-**E-mail:** [privacidade@saturnools.com](mailto:privacidade@saturnools.com)
+**E-mail:** [hello.saturnools@gmail.com](mailto:hello.saturnools@gmail.com)
 
 Caso esse endereço ainda não esteja configurado, as solicitações poderão ser encaminhadas inicialmente para o canal geral de atendimento.
 
