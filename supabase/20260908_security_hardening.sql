@@ -46,7 +46,7 @@ as $$
     case when public.is_plus_subscription(s.status, s.current_period_end, s.cancel_at_period_end, s.stripe_price_id) then 10 else 5 end,
     case when public.is_plus_subscription(s.status, s.current_period_end, s.cancel_at_period_end, s.stripe_price_id) then 10 else 5 end,
     case when public.is_plus_subscription(s.status, s.current_period_end, s.cancel_at_period_end, s.stripe_price_id) then 10 else 5 end,
-    case when public.is_plus_subscription(s.status, s.current_period_end, s.cancel_at_period_end, s.stripe_price_id) then 5000 else 2000 end
+    case when public.is_plus_subscription(s.status, s.current_period_end, s.cancel_at_period_end, s.stripe_price_id) then 1500 else 700 end
   from (select 1) as placeholder
   left join public.subscriptions s on s.user_id = auth.uid();
 $$;

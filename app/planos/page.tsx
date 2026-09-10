@@ -9,15 +9,15 @@ import { getPlanLimits } from "../../lib/plan/limits";
 import styles from "./page.module.css";
 
 const plans = [
-  { name: "Free", price: "R$ 0", description: "Para começar a explorar o Saturnools.", features: ["5 ferramentas favoritas", "5 usos de IA por dia", "5 salvos", "2.000 caracteres de TTS"], action: "Começar grátis", href: "/cadastre-se" },
-  { name: "Plus", price: "R$ 19,90", description: "Mais espaço para fazer suas ideias acontecerem.", features: ["10 ferramentas favoritas", "10 usos de IA por dia", "10 salvos", "5.000 caracteres de TTS"], action: "Assinar Plus", recommended: true },
+  { name: "Free", price: "R$ 0", description: "Para começar a explorar o Saturnools.", features: ["5 ferramentas favoritas", "5 usos de IA por dia", "5 salvos", "700 caracteres de TTS"], action: "Começar grátis", href: "/cadastre-se" },
+  { name: "Plus", price: "R$ 19,90", description: "Mais espaço para fazer suas ideias acontecerem.", features: ["10 ferramentas favoritas", "10 usos de IA por dia", "10 salvos", "1.500 caracteres de TTS"], action: "Assinar Plus", recommended: true },
 ];
 
 const comparison = [
   ["Ferramentas favoritas", "5", "10"],
   ["Usos de IA por dia", "5", "10"],
   ["Itens salvos", "5", "10"],
-  ["Caracteres de TTS", "2.000", "5.000"],
+  ["Caracteres de TTS", "700", "1.500"],
 ];
 
 const faqs = [
