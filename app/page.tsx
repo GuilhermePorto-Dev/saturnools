@@ -150,7 +150,15 @@ export default function Home() {
       </section>
 
       <section className={styles.rodape}>
-        <p className={styles.description_rodape}>© 2026 SATURNOOLS. Todos os direitos reservados.</p>
+        <div className={styles.footer_content}>
+          <nav className={styles.footer_links} aria-label="Links legais">
+            <a href="/termos-e-privacidade#termos-de-uso">Termos de Uso</a>
+            <a href="/termos-e-privacidade#privacidade">Privacidade</a>
+            <a href="/termos-e-privacidade#assinatura">Assinatura e Cancelamento</a>
+            <a href="/termos-e-privacidade#contato">Contato</a>
+          </nav>
+          <p className={styles.description_rodape}>© 2026 SATURNOOLS. Todos os direitos reservados.</p>
+        </div>
       </section>
     </main >
 
