@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import fs from "node:fs";
 import path from "node:path";
 import Navbar from "../../components/Navbar";
 import styles from "./page.module.css";
+import { createPublicMetadata } from "../seo";
 
-export const metadata: Metadata = {
-  title: "Termos de Uso e Política de Privacidade",
+export const metadata = createPublicMetadata({
+  path: "/termos-e-privacidade",
+  title: "Termos de Uso e Política de Privacidade | Saturnools",
   description: "Consulte os Termos de Uso, Política de Privacidade, regras de assinatura e formas de contato do Saturnools.",
-};
+});
 
 const documentText = fs.readFileSync(path.join(process.cwd(), "app/termos-e-privacidade/content.md"), "utf8").trim();
 

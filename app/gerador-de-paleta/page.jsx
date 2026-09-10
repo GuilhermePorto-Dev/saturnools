@@ -127,7 +127,7 @@ export default function PaletteGeneratorPage() {
         <Link href="/" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> Voltar para ferramentas</Link>
         <header className={styles.header}>
           <div className={styles.titleIcon}><Palette size={26} aria-hidden="true" /></div>
-          <div><p className={styles.eyebrow}>FERRAMENTA GRATUITA</p><h1>Gerador de Paleta</h1><p>Crie combinações de cores para seus projetos de forma rápida e intuitiva.</p></div><FavoriteButton toolId="gerador-de-paleta" />
+          <div><p className={styles.eyebrow}>FERRAMENTA GRATUITA</p><h1>Gerador de Paleta de Cores</h1><p>Crie combinações de cores para seus projetos de forma rápida e intuitiva.</p></div><FavoriteButton toolId="gerador-de-paleta" />
         </header>
 
         <div className={styles.workspace}>

@@ -158,7 +158,7 @@ export default function CaptionGeneratorPage() {
           <div className={styles.titleIcon}><MessageCircle size={26} aria-hidden="true" /></div>
           <div>
             <p className={styles.eyebrow}>FERRAMENTA COM IA</p>
-            <h1>Gerador de Legendas</h1>
+            <h1>Gerador de Legendas com IA</h1>
             <p>Crie legendas naturais e adequadas para cada conteúdo, plataforma e objetivo.</p>
           </div><FavoriteButton toolId="gerador-de-legendas" />
         </header>

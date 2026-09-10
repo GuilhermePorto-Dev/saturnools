@@ -3,7 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import { AuthProvider } from "../components/AuthProvider";
-import { PAGE_TITLES } from "./page-titles";
+import { SITE_URL, createPublicMetadata } from "./seo";
 
 
 const geistSans = Geist({
@@ -17,11 +17,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: {
-    default: `${PAGE_TITLES["/"]} | Saturnools`,
-    template: "%s | Saturnools",
-  },
-  description: "Suas ferramentas em um só lugar.",
+  ...createPublicMetadata({
+    path: "/",
+    title: "Saturnools — Ferramentas Online Grátis e IA",
+    description: "Ferramentas online gratuitas para produtividade, imagens, texto, inteligência artificial e muito mais. Use ferramentas rápidas e fáceis no Saturnools.",
+  }),
+  metadataBase: new URL(SITE_URL),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

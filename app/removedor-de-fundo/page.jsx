@@ -162,7 +162,7 @@ export default function ColorBackgroundRemoverPage() {
         <Link href="/" className={styles.back}><ArrowLeft size={16} /> Voltar para ferramentas</Link>
         <header className={styles.header}>
           <div className={styles.titleIcon}><Eraser size={26} /></div>
-          <div><p className={styles.eyebrow}>FERRAMENTA GRATUITA</p><h1>Removedor de Fundo</h1><p>Remova fundos verdes, azuis ou de qualquer outra cor direto no navegador.</p></div><FavoriteButton toolId="removedor-de-fundo" />
+          <div><p className={styles.eyebrow}>FERRAMENTA GRATUITA</p><h1>Removedor de Fundo de Imagem</h1><p>Remova fundos verdes, azuis ou de qualquer outra cor direto no navegador.</p></div><FavoriteButton toolId="removedor-de-fundo" />
         </header>
 
         <div className={styles.workspace}>

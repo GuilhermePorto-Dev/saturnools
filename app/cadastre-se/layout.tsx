@@ -1,6 +1,6 @@
 import { PAGE_TITLES } from "../page-titles";
-import { createRouteMetadata, RouteTitleLayout } from "../route-title-layout";
+import { createNoIndexMetadata, RouteTitleLayout } from "../route-title-layout";
 
-export const metadata = createRouteMetadata(PAGE_TITLES["/cadastre-se"]);
+export const metadata = createNoIndexMetadata(PAGE_TITLES["/cadastre-se"]);
 
 export default RouteTitleLayout;

@@ -157,7 +157,7 @@ export default function PromptGeneratorPage() {
           <div className={styles.titleIcon}><WandSparkles size={26} aria-hidden="true" /></div>
           <div>
             <p className={styles.eyebrow}>FERRAMENTA COM IA</p>
-            <h1>Gerador de Prompts</h1>
+            <h1>Gerador de Prompts com IA</h1>
             <p>Transforme uma ideia simples em um prompt claro, completo e pronto para usar.</p>
           </div><FavoriteButton toolId="gerador-de-prompts" />
         </header>

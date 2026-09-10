@@ -12,7 +12,7 @@ export default function Home() {
         <Navbar links={[{ label: "Em Destaque", href: "#destaque" }, { label: "Ferramentas", href: "#ferramentas" }, { label: "Sobre", href: "#sobre" }, { label: "Planos", href: "/planos" }]} />
 
         <div className={styles.hero_content}>
-          <h2 className={styles.hero_title}>Ferramentas que fazem mais.</h2>
+          <h1 className={styles.hero_title}>Ferramentas online para fazer mais</h1>
           <p className={styles.hero_description}>
             Uma coleção de ferramentas simples, rápidas e inteligentes para facilitar<br /> seu dia.
           </p>

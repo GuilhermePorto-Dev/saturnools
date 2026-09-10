@@ -132,7 +132,7 @@ export default function TextToSpeechPage() {
         <Link href="/" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> Voltar para ferramentas</Link>
         <header className={styles.header}>
           <div className={styles.titleIcon}><Headphones size={26} aria-hidden="true" /></div>
-          <div><p className={styles.eyebrow}>FERRAMENTA COM IA</p><h1>Texto → Voz</h1><p>Transforme suas palavras em um áudio natural, pronto para ouvir e baixar.</p></div><FavoriteButton toolId="texto-voz" />
+          <div><p className={styles.eyebrow}>FERRAMENTA COM IA</p><h1>Texto para Voz com IA</h1><p>Transforme suas palavras em um áudio natural, pronto para ouvir e baixar.</p></div><FavoriteButton toolId="texto-voz" />
         </header>
 
         <div className={styles.workspace}>

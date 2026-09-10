@@ -117,7 +117,7 @@ export default function JsonFormatterPage() {
           <div className={styles.titleIcon}><Code2 size={26} aria-hidden="true" /></div>
           <div>
             <p className={styles.eyebrow}>FERRAMENTA GRATUITA</p>
-            <h1>JSON Formatter</h1>
+            <h1>JSON Formatter Online</h1>
             <p>Formate, valide e organize seus códigos JSON com rapidez e privacidade.</p>
           </div><FavoriteButton toolId="json-formatter" />
         </header>

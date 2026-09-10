@@ -154,7 +154,7 @@ export default function ImageCompressorPage() {
         <Link href="/" className={styles.back}><ArrowLeft size={16} /> Voltar para ferramentas</Link>
         <header className={styles.header}>
           <div className={styles.titleIcon}><ImageIcon size={26} /></div>
-          <div><p className={styles.eyebrow}>FERRAMENTA GRATUITA</p><h1>Compressor de Imagem</h1><p>Reduza o tamanho das suas imagens sem alterar suas dimensões.</p></div><FavoriteButton toolId="compressor-de-imagem" />
+          <div><p className={styles.eyebrow}>FERRAMENTA GRATUITA</p><h1>Compressor de Imagem Online</h1><p>Reduza o tamanho das suas imagens sem alterar suas dimensões.</p></div><FavoriteButton toolId="compressor-de-imagem" />
         </header>
 
         <div className={styles.workspace}>
