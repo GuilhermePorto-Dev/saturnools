@@ -414,9 +414,9 @@ O Saturnools disponibiliza canal de comunicação para atendimento aos titulares
 
 **Endereço:** [PREENCHER]
 
-**E-mail de contato:** [contato@saturnools.com](mailto:contato@saturnools.com)
+**E-mail de contato:** [hello.saturnools@gmail.com](mailto:hello.saturnools@gmail.com)
 
-**E-mail relacionado à privacidade:** [privacidade@saturnools.com](mailto:privacidade@saturnools.com)
+**E-mail relacionado à privacidade:** [hello.saturnools@gmail.com](mailto:hello.saturnools@gmail.com)
 
 As informações cadastrais do fornecedor deverão ser preenchidas e mantidas atualizadas antes da publicação definitiva desta página.
 
