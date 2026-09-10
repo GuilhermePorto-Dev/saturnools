@@ -36,6 +36,12 @@
 .visibilityButton:hover, .visibilityButton:focus-visible { color: var(--color-text); }
 .visibilityButton:focus-visible { outline: 2px solid var(--color-accent-hover); outline-offset: 2px; border-radius: 5px; }
 .error { color: #f39aa3; font-size: 12px; line-height: 1.35; }
+.termsConsent { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 10px; row-gap: 7px; align-items: start; color: var(--color-text-muted); font-size: 12px; line-height: 1.5; }
+.termsConsent input { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--color-accent-hover); }
+.termsConsent label { cursor: pointer; }
+.termsConsent a { color: #8edbff; text-decoration: underline; text-underline-offset: 2px; }
+.termsConsent a:hover { color: white; }
+.termsConsent .error { grid-column: 1 / -1; }
 .submitButton { min-height: 48px; margin-top: 5px; border: none; border-radius: 11.7px; color: var(--color-text); background: linear-gradient(135deg, #0066a0, #004d7a); cursor: pointer; font-size: 16px; font-weight: 700; transition: background-color var(--transition-fast), transform var(--transition-fast), opacity var(--transition-fast); }
 .submitButton:hover:not(:disabled) { background: linear-gradient(135deg, var(--color-accent-hover), #0066a0); transform: translateY(-2px); }
 .submitButton:active:not(:disabled) { transform: translateY(0); }

@@ -15,7 +15,7 @@ type FormValues = {
   confirmPassword: string;
 };
 
-type FormErrors = Partial<Record<keyof FormValues, string>>;
+type FormErrors = Partial<Record<keyof FormValues | "termsAccepted", string>>;
 
 const initialValues: FormValues = {
   name: "",
@@ -24,7 +24,9 @@ const initialValues: FormValues = {
   confirmPassword: "",
 };
 
-function validate(values: FormValues): FormErrors {
+const TERMS_VERSION = "2026-09";
+
+function validate(values: FormValues, termsAccepted: boolean): FormErrors {
   const errors: FormErrors = {};
 
   if (!values.name.trim()) errors.name = "Informe seu nome.";
@@ -39,6 +41,7 @@ function validate(values: FormValues): FormErrors {
   } else if (values.password !== values.confirmPassword) {
     errors.confirmPassword = "As senhas não coincidem.";
   }
+  if (!termsAccepted) errors.termsAccepted = "É necessário aceitar os Termos de Uso e a Política de Privacidade.";
 
   return errors;
 }
@@ -49,6 +52,7 @@ export default function CadastroPage() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
@@ -58,13 +62,13 @@ export default function CadastroPage() {
     setStatusMessage("");
 
     if (errors[field]) {
-      setErrors({ ...errors, ...validate(nextValues) });
+      setErrors({ ...errors, ...validate(nextValues, termsAccepted) });
     }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const nextErrors = validate(values);
+    const nextErrors = validate(values, termsAccepted);
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) return;
@@ -77,7 +81,7 @@ export default function CadastroPage() {
       const { data, error } = await supabase.auth.signUp({
         email: values.email.trim(),
         password: values.password,
-        options: { data: { name: values.name.trim() } },
+        options: { data: { name: values.name.trim(), terms_accepted: true, terms_version: TERMS_VERSION } },
       });
 
       if (error) throw error;
@@ -90,7 +94,8 @@ export default function CadastroPage() {
       }
     } catch (error) {
       setIsSubmitting(false);
-      setStatusMessage(error instanceof Error ? error.message : "Não foi possível criar sua conta.");
+      const message = error instanceof Error ? error.message : "Não foi possível criar sua conta.";
+      setStatusMessage(message.includes("terms_acceptance_required") ? "É necessário aceitar os Termos de Uso e a Política de Privacidade." : message);
     }
   }
 
@@ -207,6 +212,26 @@ export default function CadastroPage() {
                 </button>
               </div>
               {errors.confirmPassword && <p className={styles.error} id="confirm-password-error">{errors.confirmPassword}</p>}
+            </div>
+
+            <div className={styles.termsConsent}>
+              <input
+                id="terms-accepted"
+                name="termsAccepted"
+                type="checkbox"
+                checked={termsAccepted}
+                onChange={(event) => {
+                  const accepted = event.target.checked;
+                  setTermsAccepted(accepted);
+                  setErrors((current) => ({ ...current, termsAccepted: accepted ? undefined : current.termsAccepted }));
+                }}
+                aria-invalid={Boolean(errors.termsAccepted)}
+                aria-describedby={errors.termsAccepted ? "terms-accepted-error" : undefined}
+              />
+              <label htmlFor="terms-accepted">
+                Li e aceito os <Link href="/termos-e-privacidade#termos-de-uso">Termos de Uso</Link> e a <Link href="/termos-e-privacidade#privacidade">Política de Privacidade</Link>.
+              </label>
+              {errors.termsAccepted && <p className={styles.error} id="terms-accepted-error">{errors.termsAccepted}</p>}
             </div>
 
             <button type="submit" className={styles.submitButton} disabled={isSubmitting}>

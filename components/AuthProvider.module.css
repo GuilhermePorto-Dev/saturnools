@@ -16,5 +16,10 @@
 .choiceActions { display: grid; gap: 10px; margin-top: 23px; }
 .secondary { min-height: 43px; border: 1px solid #334155; border-radius: 9px; color: #cbd5e1; background: #182333; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .status { color: #fca5a5 !important; }
+.termsConsent { display: flex !important; flex-direction: row !important; align-items: flex-start; gap: 8px; color: #94a3b8 !important; font-size: 11px !important; line-height: 1.45; }
+.termsConsent input { flex: 0 0 auto; width: 15px; height: 15px; margin-top: 2px; accent-color: #087ab8; }
+.termsConsent span { min-width: 0; }
+.termsConsent a { color: #8edbff; text-decoration: underline; text-underline-offset: 2px; }
+.termsConsent a:hover { color: white; }
 .close:focus-visible, .tabs button:focus-visible, .form input:focus-visible, .submit:focus-visible { outline: 2px solid #8edbff; outline-offset: 3px; }
 @media (max-width: 480px) { .modal { padding: 27px 22px; } }

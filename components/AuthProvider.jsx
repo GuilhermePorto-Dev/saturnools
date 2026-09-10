@@ -9,6 +9,7 @@ import styles from './AuthProvider.module.css';
 
 const AuthContext = createContext(null);
 const PENDING_KEY = 'saturnools:pending-auth';
+const TERMS_VERSION = '2026-09';
 
 function writePending(value) {
   try {
@@ -92,20 +93,27 @@ function AuthModal({ request, mode, setMode, onClose, onSuccess }) {
   const [name, setName] = useState('');
   const [status, setStatus] = useState('');
   const [loading, setLoading] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
 
   async function submit(event) {
-    event.preventDefault(); setLoading(true); setStatus('');
+    event.preventDefault(); setStatus('');
+    if (mode === 'signup' && !termsAccepted) {
+      setStatus('É necessário aceitar os Termos de Uso e a Política de Privacidade.');
+      return;
+    }
+    setLoading(true);
     try {
       const supabase = getSupabaseClient();
       if (!supabase) throw new Error('Configure o Supabase no arquivo .env.local.');
       const result = mode === 'login'
         ? await supabase.auth.signInWithPassword({ email: email.trim(), password })
-        : await supabase.auth.signUp({ email: email.trim(), password, options: { data: { name: name.trim() } } });
+        : await supabase.auth.signUp({ email: email.trim(), password, options: { data: { name: name.trim(), terms_accepted: true, terms_version: TERMS_VERSION } } });
       if (result.error) throw result.error;
       if (!result.data.session) { setStatus('Conta criada. Verifique seu e-mail para confirmar o cadastro e depois entre.'); return; }
       await onSuccess(result.data.session);
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : 'Não foi possível autenticar.');
+      const message = error instanceof Error ? error.message : 'Não foi possível autenticar.';
+      setStatus(message.includes('terms_acceptance_required') ? 'É necessário aceitar os Termos de Uso e a Política de Privacidade.' : message);
     } finally { setLoading(false); }
   }
 
@@ -127,6 +135,7 @@ function AuthModal({ request, mode, setMode, onClose, onSuccess }) {
           {mode === 'signup' && <label>Nome<input value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" required /></label>}
           <label>E-mail<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required /></label>
           <label>Senha<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required /></label>
+          {mode === 'signup' && <label className={styles.termsConsent}><input type="checkbox" checked={termsAccepted} onChange={(event) => setTermsAccepted(event.target.checked)} required /><span>Li e aceito os <a href="/termos-e-privacidade#termos-de-uso">Termos de Uso</a> e a <a href="/termos-e-privacidade#privacidade">Política de Privacidade</a>.</span></label>}
           <button type="submit" className={styles.submit} disabled={loading}>{loading ? 'Aguarde...' : mode === 'login' ? 'Entrar' : 'Criar conta'}</button>
         </form>
       </>}
