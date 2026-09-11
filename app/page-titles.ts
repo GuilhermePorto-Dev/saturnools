@@ -5,7 +5,7 @@ export const PAGE_TITLES = {
   "/alterar-senha": "Alterar senha",
   "/cadastre-se": "Cadastre-se",
   "/compressor-de-imagem": "Compressor de imagem",
-  "/dashboard": "Dashboard",
+  "/dashboard": "Dashboard | Saturnools",
   "/dashboard/conta": "Conta | Saturnools",
   "/dashboard/ferramentas-favoritas": "Ferramentas favoritas | Saturnools",
   "/dashboard/salvos": "Itens salvos | Saturnools",
