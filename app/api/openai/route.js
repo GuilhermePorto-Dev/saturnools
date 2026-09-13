@@ -120,10 +120,18 @@ export async function POST(request) {
   const allowedVoices = new Set([
     "alloy", "ash", "ballad", "coral", "echo", "fable", "nova", "onyx", "sage", "shimmer", "verse",
   ]);
+  const allowedSpeechSpeeds = new Set([0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]);
 
   if (isSpeechRequest && !allowedVoices.has(body.voice)) {
     return Response.json(
       { error: "Escolha uma voz válida para gerar o áudio." },
+      { status: 400 },
+    );
+  }
+
+  if (isSpeechRequest && !allowedSpeechSpeeds.has(body.speed ?? 1)) {
+    return Response.json(
+      { error: "Escolha uma velocidade válida para gerar o áudio." },
       { status: 400 },
     );
   }
@@ -173,7 +181,7 @@ export async function POST(request) {
     }
 
     if (isSpeechRequest) {
-      const audio = await createOpenAISpeech({ input: body.input.trim(), voice: body.voice });
+      const audio = await createOpenAISpeech({ input: body.input.trim(), voice: body.voice, speed: body.speed ?? 1 });
       await commitAiUsage(supabase, reservation.reservationId);
 
       return new Response(audio, {

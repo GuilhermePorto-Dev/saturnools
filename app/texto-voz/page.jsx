@@ -23,10 +23,12 @@ const voices = [
   { value: 'shimmer', label: 'Shimmer', description: 'Suave' },
   { value: 'verse', label: 'Verse', description: 'Versátil' },
 ];
+const speechSpeeds = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
 export default function TextToSpeechPage() {
   const [text, setText] = useState('');
   const [voice, setVoice] = useState('alloy');
+  const [speed, setSpeed] = useState(1);
   const [audioUrl, setAudioUrl] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState('');
@@ -67,7 +69,7 @@ export default function TextToSpeechPage() {
   async function generateAudio(event, authenticated = false) {
     event?.preventDefault();
     if (!authenticated) {
-      await requireAuth({ action: 'usar a ferramenta de IA', tool: 'texto-voz', context: { text, voice } }, () => generateAudio(event, true));
+      await requireAuth({ action: 'usar a ferramenta de IA', tool: 'texto-voz', context: { text, voice, speed } }, () => generateAudio(event, true));
       return;
     }
     if (!text.trim()) {
@@ -92,7 +94,7 @@ export default function TextToSpeechPage() {
           'Content-Type': 'application/json',
           ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
         },
-        body: JSON.stringify({ type: 'speech', input: text.trim(), voice }),
+        body: JSON.stringify({ type: 'speech', input: text.trim(), voice, speed }),
       });
 
       if (!response.ok) {
@@ -146,6 +148,7 @@ export default function TextToSpeechPage() {
             <div className={styles.voiceGrid} role="radiogroup" aria-label="Voz do áudio">
               {voices.map((item) => <label key={item.value} className={`${styles.voiceOption} ${voice === item.value ? styles.selectedVoice : ''}`}><input type="radio" name="voice" value={item.value} checked={voice === item.value} onChange={(event) => { setVoice(event.target.value); clearAudio(); }} /><span className={styles.voiceIcon}><Volume2 size={16} aria-hidden="true" /></span><span><strong>{item.label}</strong><small>{item.description}</small></span></label>)}
             </div>
+            <label className={styles.speedField} htmlFor="speech-speed"><span>Velocidade da fala</span><select id="speech-speed" value={speed} onChange={(event) => { setSpeed(Number(event.target.value)); clearAudio(); }}><>{speechSpeeds.map((option) => <option key={option} value={option}>{option}x</option>)}</></select></label>
             <button className={styles.generateButton} type="submit" disabled={isLoading}>{isLoading ? <><LoaderCircle size={18} className={styles.spin} aria-hidden="true" /> Gerando áudio...</> : <><Sparkles size={18} aria-hidden="true" /> Gerar áudio</>}</button>
           </form>
 
