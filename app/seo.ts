@@ -14,6 +14,10 @@ export function createPublicMetadata({ title, description, path }: PublicPageSeo
   return {
     title: { absolute: title },
     description,
+    icons: {
+      icon: [{ url: "/icon.png", type: "image/png", sizes: "1024x1024" }],
+      apple: [{ url: "/icon.png", type: "image/png", sizes: "1024x1024" }],
+    },
     alternates: { canonical: url },
     openGraph: {
       title,
@@ -88,4 +92,3 @@ export const PUBLIC_PAGES: PublicPageSeo[] = [
     description: "Consulte os Termos de Uso, Política de Privacidade, regras de assinatura e formas de contato do Saturnools.",
   },
 ];
-
