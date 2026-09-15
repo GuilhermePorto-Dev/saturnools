@@ -6,6 +6,8 @@ import { ArrowLeft, Check, Copy, Lightbulb, RefreshCw, Sparkles, WandSparkles } 
 import Navbar from '../../components/Navbar';
 import FavoriteButton from '../../components/FavoriteButton';
 import SaveButton from '../../components/SaveButton';
+import { useAuth } from '../../components/AuthProvider';
+import { getSupabaseClient } from '../../lib/supabase/client';
 import styles from './page.module.css';
 
 const nameTypes = [
@@ -98,10 +100,69 @@ export default function NameGeneratorPage() {
   const [amount, setAmount] = useState('10');
   const [names, setNames] = useState(initialNames);
   const [copied, setCopied] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [message, setMessage] = useState('');
+  const [messageType, setMessageType] = useState('');
+  const { requireAuth } = useAuth();
 
-  function generate() {
+  function generateLocal() {
     setNames(generateNames(theme, type, style, Number(amount)));
     setCopied('');
+    setMessage('');
+    setMessageType('');
+  }
+
+  async function generateWithAI(authenticated = false) {
+    if (!authenticated) {
+      await requireAuth(
+        { action: 'usar a ferramenta de IA', tool: 'gerador-de-nomes', context: { theme, type, style, amount } },
+        () => generateWithAI(true),
+      );
+      return;
+    }
+
+    setIsLoading(true);
+    setMessage('');
+    setMessageType('');
+    setCopied('');
+
+    try {
+      const supabase = getSupabaseClient();
+      const { data: { session } = {} } = supabase
+        ? await supabase.auth.getSession()
+        : { data: {} };
+      const response = await fetch('/api/openai', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({ tool: 'gerador-de-nomes', theme, type, style, amount: Number(amount) }),
+      });
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok) throw new Error(data?.error || 'Não foi possível gerar nomes com IA agora.');
+
+      const aiNames = String(data?.output || '')
+        .split(/\r?\n/)
+        .map((name) => name.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').replace(/^["'“”]+|["'“”]+$/g, '').trim())
+        .filter(Boolean)
+        .filter((name, index, list) => list.indexOf(name) === index)
+        .slice(0, Number(amount));
+
+      if (!aiNames.length) throw new Error('A resposta recebida não contém sugestões válidas.');
+
+      setNames(aiNames);
+      setMessage('Sugestões geradas com IA. A disponibilidade dos nomes não foi verificada.');
+      setMessageType('success');
+      window.dispatchEvent(new Event('saturnools:ai-usage-updated'));
+      window.localStorage.setItem('saturnools-ai-usage-updated', String(Date.now()));
+    } catch (error) {
+      setMessage(error instanceof TypeError ? 'Não foi possível conectar ao serviço. Verifique sua conexão e tente novamente.' : error.message || 'Não foi possível gerar nomes com IA agora.');
+      setMessageType('error');
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   async function copyName(name) {
@@ -133,11 +194,13 @@ export default function NameGeneratorPage() {
               <label className={styles.field} htmlFor="name-theme"><span>Palavra ou tema <small>(opcional)</small></span><input id="name-theme" value={theme} onChange={(event) => setTheme(event.target.value)} placeholder="Ex.: tecnologia" maxLength={35} /></label>
               <label className={styles.field} htmlFor="name-amount"><span>Quantidade de sugestões</span><select id="name-amount" value={amount} onChange={(event) => setAmount(event.target.value)}><option value="5">5 nomes</option><option value="10">10 nomes</option><option value="20">20 nomes</option></select></label>
             </div>
-            <button type="button" className={styles.generateButton} onClick={generate}><Sparkles size={18} aria-hidden="true" /> Gerar nomes</button>
+            <button type="button" className={styles.generateButton} onClick={generateLocal}><RefreshCw size={18} aria-hidden="true" /> Gerar nomes localmente</button>
+            <button type="button" className={styles.aiButton} onClick={() => generateWithAI()} disabled={isLoading}><Sparkles size={18} aria-hidden="true" /> {isLoading ? 'Gerando com IA...' : 'Gerar com IA'}</button>
+            {message && <p className={[styles.message, messageType === 'success' ? styles.success : styles.error].join(' ')} role={messageType === 'error' ? 'alert' : 'status'}>{message}</p>}
             <div className={styles.tip}><Lightbulb size={17} aria-hidden="true" /><p>Use uma palavra relacionada para deixar as sugestões mais próximas da sua ideia.</p></div>
           </section>
 
-          <section className={styles.previewPanel} aria-labelledby="results-title">
+          <section className={styles.previewPanel} aria-labelledby="results-title" aria-busy={isLoading}>
             <div className={styles.previewHeading}><div><p className={styles.eyebrow}>SUGESTÕES</p><h2 id="results-title">Nomes para explorar</h2></div><span className={styles.ready}>{names.length} nomes</span></div>
             <p className={styles.resultIntro}>Clique em copiar para guardar uma sugestão que chamou sua atenção.</p>
             <div className={styles.resultsList}>
@@ -145,7 +208,7 @@ export default function NameGeneratorPage() {
             </div>
              {copied === 'error' && <p className={styles.error} role="alert">Não foi possível copiar. Tente novamente.</p>}
              <SaveButton item={{ toolId: 'gerador-de-nomes', name: 'Nomes - Sugestões', type: 'text', content: names.join('\n'), category: 'Criatividade' }} />
-            <button type="button" className={styles.newListButton} onClick={generate}><RefreshCw size={17} aria-hidden="true" /> Gerar nova lista</button>
+            <button type="button" className={styles.newListButton} onClick={generateLocal}><RefreshCw size={17} aria-hidden="true" /> Gerar nova lista local</button>
             <p className={styles.previewNote}>As sugestões são geradas localmente. A disponibilidade em domínios, redes sociais ou registros de marca não é verificada.</p>
           </section>
         </div>

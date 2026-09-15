@@ -8,6 +8,7 @@ import {
 } from "@/lib/ai-usage/server";
 import {
   buildCaptionInstruction,
+  buildNameInstruction,
   buildPromptInstruction,
   MAX_GENERATOR_INPUT_CHARACTERS,
 } from "@/lib/openai/instructions";
@@ -150,6 +151,8 @@ export async function POST(request) {
       aiInput = buildPromptInstruction(body);
     } else if (body.tool === "gerador-de-legendas") {
       aiInput = buildCaptionInstruction(body);
+    } else if (body.tool === "gerador-de-nomes") {
+      aiInput = buildNameInstruction(body);
     } else {
       return Response.json(
         { error: "Ferramenta de IA inválida." },
