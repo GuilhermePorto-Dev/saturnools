@@ -14,11 +14,13 @@ export default function LoginPage() {
   const [recoveryEmail, setRecoveryEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
+  const [isRecoverySent, setIsRecoverySent] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setIsSubmitting(true);
     setStatusMessage("");
+    setIsRecoverySent(false);
 
     const formData = new FormData(event.currentTarget);
     const email = String(formData.get("email") ?? "").trim();
@@ -39,6 +41,7 @@ export default function LoginPage() {
       if (error) {
         setStatusMessage("Não foi possível enviar o link de recuperação. Tente novamente.");
       } else {
+        setIsRecoverySent(true);
         setStatusMessage("Se o e-mail estiver cadastrado, você receberá um link para redefinir sua senha.");
       }
       setIsSubmitting(false);
@@ -123,7 +126,7 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <p className={styles.statusMessage} aria-live="polite">{statusMessage}</p>
+          <p className={`${styles.statusMessage} ${isRecoverySent ? styles.statusSuccess : ""}`} aria-live="polite">{statusMessage}</p>
 
           {isRecoveryRequest && <p className={styles.signupText}>
             <button type="button" className={styles.forgotLink} onClick={() => { setIsRecoveryRequest(false); setStatusMessage(""); }}>

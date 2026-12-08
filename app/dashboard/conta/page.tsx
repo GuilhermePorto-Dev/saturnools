@@ -50,7 +50,7 @@ export default function AccountPage() {
       const { data: sessionData } = await supabase.auth.getSession();
       const session = sessionData.session;
       const user = session?.user;
-      if (!session || !user) return;
+      if (!session || !user) { router.replace("/login"); return; }
       const planLimits = await getPlanLimits(supabase);
       if (isMounted) setLimits({ ai: planLimits.aiDailyLimit, saved: planLimits.savedItemsLimit });
 
@@ -75,9 +75,14 @@ export default function AccountPage() {
       if (isMounted) { setAccount(nextAccount); setName(nextAccount.name); setIsLoading(false); }
     }
 
-    loadAccount();
+    loadAccount().catch(() => {
+      if (!isMounted) return;
+      setMessageType("error");
+      setMessage("Não foi possível carregar sua conta. Atualize a página para tentar novamente.");
+      setIsLoading(false);
+    });
     return () => { isMounted = false; };
-  }, []);
+  }, [router]);
 
   function showMessage(text: string, type: "success" | "error" = "success") { setMessage(text); setMessageType(type); }
 
@@ -181,7 +186,7 @@ export default function AccountPage() {
   const savedRemaining = Math.max(limits.saved - (account?.savedCount ?? 0), 0);
 
   return <main className={`${styles.page} ${theme === "light" ? styles.light : ""}`}><DashboardNavigation><div className={styles.body}>
-    {isLoading ? <div className={styles.loading}><LoaderCircle size={22} className={styles.spinner} aria-hidden="true" /> Carregando sua conta...</div> : account && <>
+    {isLoading ? <div className={styles.loading}><LoaderCircle size={22} className={styles.spinner} aria-hidden="true" /> Carregando sua conta...</div> : !account ? message && <p className={`${styles.message} ${styles.error}`} role="alert">{message}</p> : <>
       <div className={styles.intro}><p className={styles.kicker}>Configurações</p><h1>Conta</h1><p className={styles.description}>Gerencie seus dados, segurança, plano e preferências.</p></div>
       {message && <p className={`${styles.message} ${messageType === "error" ? styles.error : ""}`} role="status">{message}</p>}
 
@@ -189,7 +194,7 @@ export default function AccountPage() {
 
       <section className={styles.section} aria-labelledby="security-title"><div className={styles.sectionHeading}><div className={styles.sectionIcon}><LockKeyhole size={19} aria-hidden="true" /></div><div><h2 id="security-title">Segurança</h2><p>Proteja o acesso à sua conta.</p></div></div><div className={styles.securityActions}><div><h3>Alterar senha</h3><p>Receba um link seguro para criar uma nova senha.</p></div><button type="button" className={styles.secondaryButton} onClick={resetPassword} disabled={isResetting}>{isResetting ? "Enviando..." : "Redefinir senha"}</button></div><div className={styles.dangerAction}><div><h3>Excluir conta</h3><p>A conta será bloqueada agora e excluída definitivamente após 30 dias. Você poderá reativá-la nesse período.</p></div><button type="button" className={styles.dangerButton} onClick={deleteAccount} disabled={isDeleting}>{isDeleting ? <LoaderCircle size={16} className={styles.spinner} aria-hidden="true" /> : <Trash2 size={16} aria-hidden="true" />} Excluir conta</button></div></section>
 
-      <section className={styles.section} aria-labelledby="plan-title"><div className={styles.sectionHeading}><div className={styles.sectionIcon}><Sparkles size={19} aria-hidden="true" /></div><div><h2 id="plan-title">Plano e uso</h2><p>Acompanhe os limites disponíveis na sua conta.</p></div></div><div className={styles.stats}><div><span>Plano atual</span><strong>{account.plan}</strong></div><div><span>Uso diário de IA</span><strong>{account.aiUsed}/{limits.ai}</strong><small>{aiRemaining} restante{aiRemaining === 1 ? "" : "s"}</small></div><div><span>Itens salvos</span><strong>{account.savedCount}/{limits.saved}</strong><small>{savedRemaining} espaço{savedRemaining === 1 ? "" : "s"} livre{savedRemaining === 1 ? "" : "s"}</small></div></div><div className={styles.subscriptionBox}><div><h3>{account.plan === "Plus" ? "Plano Plus" : "Plano Free"}</h3>{account.plan === "Plus" ? subscription?.cancel_at_period_end ? <p>Cancelamento agendado. Seu plano Plus continua ativo até <strong>{formatPeriodEnd(subscription.current_period_end)}</strong>.</p> : <p>Status: <strong>Ativo</strong>{subscription?.current_period_end && <> · Próximo vencimento: <strong>{formatPeriodEnd(subscription.current_period_end)}</strong></>}</p> : <p>Tenha mais espaço para suas ferramentas e usos de IA.</p>}</div><div className={styles.subscriptionButtons}>{account.plan !== "Plus" ? <a className={styles.saveButton} href="/planos">Assinar Plus</a> : subscription?.cancel_at_period_end ? <button type="button" className={styles.secondaryButton} onClick={() => void reactivateSubscription()} disabled={isSubscriptionActionLoading}>{isSubscriptionActionLoading ? "Aguarde..." : "Reativar assinatura"}</button> : <><button type="button" className={styles.secondaryButton} onClick={() => void openBillingPortal()} disabled={isSubscriptionActionLoading}>{isSubscriptionActionLoading ? "Aguarde..." : "Gerenciar assinatura"}</button><button type="button" className={styles.cancelButton} onClick={() => setShowCancelModal(true)} disabled={isSubscriptionActionLoading}>Cancelar assinatura</button></>}</div></div></section>
+      <section className={styles.section} aria-labelledby="plan-title"><div className={styles.sectionHeading}><div className={styles.sectionIcon}><Sparkles size={19} aria-hidden="true" /></div><div><h2 id="plan-title">Plano e uso</h2><p>Acompanhe os limites disponíveis na sua conta.</p></div></div><div className={styles.stats}><div><span>Plano atual</span><strong>{account.plan}</strong></div><div><span>Uso diário de IA</span><strong>{account.aiUsed}/{limits.ai}</strong><small>{aiRemaining} restante{aiRemaining === 1 ? "" : "s"}</small></div><div><span>Itens salvos</span><strong>{account.savedCount}/{limits.saved}</strong><small>{savedRemaining} espaço{savedRemaining === 1 ? "" : "s"} livre{savedRemaining === 1 ? "" : "s"}</small></div></div>{account.plan === "Plus" && <div className={styles.subscriptionBox}><div><h3>Plano Plus</h3>{subscription?.cancel_at_period_end ? <p>Cancelamento agendado. Seu plano Plus continua ativo até <strong>{formatPeriodEnd(subscription.current_period_end)}</strong>.</p> : <p>Status: <strong>Ativo</strong>{subscription?.current_period_end && <> · Próximo vencimento: <strong>{formatPeriodEnd(subscription.current_period_end)}</strong></>}</p>}</div><div className={styles.subscriptionButtons}>{subscription?.cancel_at_period_end ? <button type="button" className={styles.secondaryButton} onClick={() => void reactivateSubscription()} disabled={isSubscriptionActionLoading}>{isSubscriptionActionLoading ? "Aguarde..." : "Reativar assinatura"}</button> : <><button type="button" className={styles.secondaryButton} onClick={() => void openBillingPortal()} disabled={isSubscriptionActionLoading}>{isSubscriptionActionLoading ? "Aguarde..." : "Gerenciar assinatura"}</button><button type="button" className={styles.cancelButton} onClick={() => setShowCancelModal(true)} disabled={isSubscriptionActionLoading}>Cancelar assinatura</button></>}</div></div>}</section>
 
       <section className={styles.section} style={{ display: "none" }} aria-labelledby="preferences-title"><div className={styles.sectionHeading}><div className={styles.sectionIcon}><Palette size={19} aria-hidden="true" /></div><div><h2 id="preferences-title">Preferências</h2><p>Escolha como o Saturnools aparece para você.</p></div></div><div className={styles.preferenceRow}><div><h3>Tema</h3><p>A preferência fica salva neste dispositivo.</p></div><div className={styles.themeSwitch} role="group" aria-label="Tema da interface"><button type="button" className={theme === "dark" ? styles.selectedTheme : ""} onClick={() => setTheme("dark")}><Moon size={15} aria-hidden="true" /> Escuro {theme === "dark" && <Check size={14} aria-hidden="true" />}</button><button type="button" className={theme === "light" ? styles.selectedTheme : ""} onClick={() => setTheme("light")}><Sun size={15} aria-hidden="true" /> Claro {theme === "light" && <Check size={14} aria-hidden="true" />}</button></div></div></section>
     </>}

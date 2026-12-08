@@ -128,7 +128,7 @@ export default function NameGeneratorPage() {
         <Link href="/" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> Voltar para ferramentas</Link>
         <header className={styles.header}>
           <div className={styles.titleIcon}><WandSparkles size={26} aria-hidden="true" /></div>
-          <div><p className={styles.eyebrow}>FERRAMENTA GRATUITA</p><h1>Gerador de Nomes</h1><p>Crie sugestões de nomes originais para seus projetos, marcas e ideias.</p></div><FavoriteButton toolId="gerador-de-nomes" />
+          <div><p className={styles.eyebrow}>FERRAMENTA COM IA</p><h1>Gerador de Nomes</h1><p>Crie sugestões de nomes originais para seus projetos, marcas e ideias.</p></div><FavoriteButton toolId="gerador-de-nomes" />
         </header>
 
         <div className={styles.workspace}>

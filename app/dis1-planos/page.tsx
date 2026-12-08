@@ -104,7 +104,7 @@ export default function PlanosPage() {
   const plusAction = isPlus ? "Gerenciar assinatura" : "Assinar Plus";
 
   return <main className={styles.page}>
-    <Navbar links={[{ label: "Em Destaque", href: "/#destaque" }, { label: "Ferramentas", href: "/#ferramentas" }, { label: "Sobre", href: "/#sobre" }, { label: "Planos", href: "/planos" }]} />
+    <Navbar links={[{ label: "Em Destaque", href: "/#destaque" }, { label: "Ferramentas", href: "/#ferramentas" }, { label: "Sobre", href: "/#sobre" }]} />
     <div className={styles.backgroundGlow} aria-hidden="true" />
     <section className={styles.hero} aria-labelledby="plans-title">
       <span className={styles.eyebrow}>Escolha seu ritmo</span>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { ArrowDownToLine, ArrowUpRight, Bookmark, Check, Copy, Eye, Filter, LoaderCircle, MoreVertical, Pencil, Search, Trash2, X } from "lucide-react";
 import DashboardNavigation from "../../../components/DashboardNavigation";
@@ -16,10 +17,11 @@ const typeLabels: Record<SavedItemType, string> = { text: "Texto", image: "Image
 function formatDate(value: string) { return new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value)); }
 
 export default function SavedItemsPage() {
+  const router = useRouter();
   const [savedLimit, setSavedLimit] = useState(5);
   const [items, setItems] = useState<SavedItem[]>([]); const [searchTerm, setSearchTerm] = useState(""); const [toolFilter, setToolFilter] = useState(""); const [appliedSearch, setAppliedSearch] = useState(""); const [appliedTool, setAppliedTool] = useState(""); const [isLoading, setIsLoading] = useState(true); const [isFilterOpen, setIsFilterOpen] = useState(false); const [removingId, setRemovingId] = useState(""); const [selectedItem, setSelectedItem] = useState<SavedItem | null>(null); const [previewUrl, setPreviewUrl] = useState(""); const [copied, setCopied] = useState(false); const [message, setMessage] = useState(""); const [openMenuId, setOpenMenuId] = useState(""); const [renamingItem, setRenamingItem] = useState<SavedItem | null>(null); const [renameValue, setRenameValue] = useState(""); const [isRenaming, setIsRenaming] = useState(false);
 
-  useEffect(() => { let mounted = true; async function load() { const supabase = getSupabaseClient(); if (!supabase) { setMessage("Configure o Supabase no arquivo .env.local para carregar seus salvos."); setIsLoading(false); return; } const { data: session } = await supabase.auth.getSession(); if (!session.session?.user) { setIsLoading(false); return; } const { data, error } = await supabase.from(SAVED_ITEMS_TABLE).select("id, name, title, content, tool_id, tool_slug, type, file_path, metadata, category, created_at").eq("user_id", session.session.user.id).order("created_at", { ascending: false }); if (!mounted) return; if (error) setMessage("Não foi possível carregar seus itens salvos."); else setItems((data ?? []) as SavedItem[]); setIsLoading(false); } load(); return () => { mounted = false; }; }, []);
+  useEffect(() => { let mounted = true; async function load() { const supabase = getSupabaseClient(); if (!supabase) { setMessage("Configure o Supabase no arquivo .env.local para carregar seus salvos."); setIsLoading(false); return; } const { data: session } = await supabase.auth.getSession(); if (!session.session?.user) { router.replace("/login"); return; } const { data, error } = await supabase.from(SAVED_ITEMS_TABLE).select("id, name, title, content, tool_id, tool_slug, type, file_path, metadata, category, created_at").eq("user_id", session.session.user.id).order("created_at", { ascending: false }); if (!mounted) return; if (error) setMessage("Não foi possível carregar seus itens salvos."); else setItems((data ?? []) as SavedItem[]); setIsLoading(false); } load().catch(() => { if (mounted) { setMessage("Não foi possível carregar seus itens salvos."); setIsLoading(false); } }); return () => { mounted = false; }; }, [router]);
 
   async function openItem(item: SavedItem) { setSelectedItem(item); setPreviewUrl(""); setCopied(false); if (item.file_path) { try { setPreviewUrl(await createSavedItemUrl(item.file_path)); } catch (error) { setMessage(error instanceof Error ? error.message : "Não foi possível abrir este arquivo."); } } }
   function startRename(item: SavedItem) { setOpenMenuId(""); setRenamingItem(item); setRenameValue(item.name); }

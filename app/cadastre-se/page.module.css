@@ -26,7 +26,7 @@
 .fieldGroup { display: flex; flex-direction: column; gap: 9px; }
 .fieldGroup label { color: var(--color-text); font-size: 14px; font-weight: 600; }
 .fieldGroup input { width: 100%; min-height: 48px; padding: 0 15px; border: 1px solid var(--color-border-alt); border-radius: 10px; outline: none; color: var(--color-text); background: rgba(0, 0, 0, 0.32); font-size: 14px; caret-color: var(--color-accent-hover); transition: border-color var(--transition-fast), box-shadow var(--transition-fast); }
-.fieldGroup input::placeholder { color: #64748b; }
+.fieldGroup input::placeholder { color: var(--color-text-subtle); }
 .fieldGroup input:focus { border-color: #0066a0; box-shadow: 0 0 0 3px rgba(0, 102, 160, 0.18); }
 .fieldGroup input[aria-invalid="true"] { border-color: #d66b78; }
 .fieldGroup input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px rgba(214, 107, 120, 0.16); }
@@ -42,11 +42,11 @@
 .termsConsent a { color: #8edbff; text-decoration: underline; text-underline-offset: 2px; }
 .termsConsent a:hover { color: white; }
 .termsConsent .error { grid-column: 1 / -1; }
-.submitButton { min-height: 48px; margin-top: 5px; border: none; border-radius: 11.7px; color: var(--color-text); background: linear-gradient(135deg, #0066a0, #004d7a); cursor: pointer; font-size: 16px; font-weight: 700; transition: background-color var(--transition-fast), transform var(--transition-fast), opacity var(--transition-fast); }
+.submitButton { min-height: 48px; margin-top: 5px; border: none; border-radius: 11.7px; color: var(--color-text); background: var(--gradient-accent); cursor: pointer; font-size: 16px; font-weight: 700; transition: background-color var(--transition-fast), transform var(--transition-fast), opacity var(--transition-fast); }
 .submitButton:hover:not(:disabled) { background: linear-gradient(135deg, var(--color-accent-hover), #0066a0); transform: translateY(-2px); }
 .submitButton:active:not(:disabled) { transform: translateY(0); }
 .submitButton:disabled { cursor: wait; opacity: 0.72; }
-.statusMessage { min-height: 18px; margin-top: 17px; color: #83c9e9; font-size: 12px; line-height: 1.5; text-align: center; }
+.statusMessage { min-height: 18px; margin-top: 17px; color: #83c9e9; font-size: 13px; line-height: 1.5; text-align: center; }
 .signupText { margin-top: 9px; color: var(--color-text-muted); font-size: 13px; text-align: center; }
 .signupLink { color: var(--color-text); font-weight: 600; }
 .footer { color: var(--color-text-muted); font-size: 12px; text-align: center; }

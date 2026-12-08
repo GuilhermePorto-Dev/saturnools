@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import "server-only";
 import Stripe from "stripe";
 
 type StripeResponse = Record<string, any>;

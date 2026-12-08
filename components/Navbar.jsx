@@ -11,7 +11,6 @@ const defaultLinks = [
   { label: 'Em Destaque', href: '/#destaque' },
   { label: 'Ferramentas', href: '/#ferramentas' },
   { label: 'Sobre', href: '/#sobre' },
-  { label: 'Planos', href: '/planos' },
 ];
 
 export default function Navbar({ links = defaultLinks }) {

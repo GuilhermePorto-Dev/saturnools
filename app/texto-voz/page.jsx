@@ -8,7 +8,7 @@ import FavoriteButton from '../../components/FavoriteButton';
 import SaveButton from '../../components/SaveButton';
 import { useAuth } from '../../components/AuthProvider';
 import { getSupabaseClient } from '../../lib/supabase/client';
-import { getPlanLimits } from '../../lib/plan/limits';
+import { FREE_TTS_CHARACTERS_LIMIT, getPlanLimits } from '../../lib/plan/limits';
 import styles from './page.module.css';
 
 const voices = [
@@ -33,7 +33,7 @@ export default function TextToSpeechPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState('');
-  const [maxTextLength, setMaxTextLength] = useState(2000);
+  const [maxTextLength, setMaxTextLength] = useState(FREE_TTS_CHARACTERS_LIMIT);
   const audioUrlRef = useRef('');
   const { requireAuth } = useAuth();
 

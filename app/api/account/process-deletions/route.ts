@@ -1,14 +1,21 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+// O hash iguala os tamanhos, exigência do timingSafeEqual.
+function secretsMatch(provided: string, expected: string) {
+  const digest = (value: string) => createHash("sha256").update(value).digest();
+  return timingSafeEqual(digest(provided), digest(expected));
+}
 
 async function processDeletions(request: Request) {
   // Vercel Cron envia automaticamente Authorization: Bearer <CRON_SECRET>.
   // O nome específico também é aceito para execução por outros schedulers.
   const expected = process.env.ACCOUNT_DELETION_CRON_SECRET ?? process.env.CRON_SECRET;
   const provided = request.headers.get("x-account-deletion-secret") ?? request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
-  if (!expected || !provided || provided !== expected) return Response.json({ error: "Não autorizado." }, { status: 401 });
+  if (!expected || !provided || !secretsMatch(provided, expected)) return Response.json({ error: "Não autorizado." }, { status: 401 });
 
   const admin = getSupabaseAdmin();
   const { data: accounts, error } = await admin.from("account_lifecycle")

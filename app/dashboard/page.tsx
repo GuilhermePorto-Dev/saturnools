@@ -16,6 +16,7 @@ import { TOOL_CATALOG } from "../../lib/favorites/catalog";
 import { SAVED_ITEMS_TABLE, type SavedItemType } from "../../lib/saved-items/config";
 import { createSavedItemUrl } from "../../lib/saved-items/service";
 import DashboardNavigation from "../../components/DashboardNavigation";
+import ToolIcon from "../../components/ToolIcon";
 import styles from "./page.module.css";
 import { getPlanLimits } from "../../lib/plan/limits";
 
@@ -56,6 +57,7 @@ function displayName(user: { email?: string; user_metadata?: Record<string, unkn
 export default function DashboardPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [message, setMessage] = useState("");
   const [data, setData] = useState(initialState);
   const [aiLimit, setAiLimit] = useState(DAILY_AI_LIMIT);
@@ -110,7 +112,11 @@ export default function DashboardPage() {
       setIsLoading(false);
     }
 
-    loadDashboard();
+    loadDashboard().catch(() => {
+      if (!isMounted) return;
+      setLoadFailed(true);
+      setIsLoading(false);
+    });
     return () => {
       isMounted = false;
     };
@@ -157,7 +163,17 @@ export default function DashboardPage() {
       <DashboardNavigation>
         <div className={styles.dashboardBody}>
           {isLoading ? (
-            <div className={styles.loading} aria-live="polite">Carregando sua visão geral...</div>
+            <div className={styles.skeleton} role="status" aria-label="Carregando sua visão geral">
+              <span className={styles.skeletonTitle} />
+              <div className={styles.summaryGrid}><span /><span /><span /></div>
+              <div className={styles.sectionsGrid}><span /><span /></div>
+            </div>
+          ) : loadFailed ? (
+            <div className={styles.loadError} role="alert">
+              <h1>Não foi possível carregar sua dashboard</h1>
+              <p>Verifique sua conexão e tente novamente.</p>
+              <button type="button" onClick={() => window.location.reload()}>Tentar novamente</button>
+            </div>
           ) : (
             <>
               <div className={styles.intro}>
@@ -181,14 +197,14 @@ export default function DashboardPage() {
                   <div className={styles.cardIcon}><Heart size={18} aria-hidden="true" /></div>
                   <p>Ferramentas favoritas</p>
                   <strong>{data.favorites.length}<small>/{favoritesLimit}</small></strong>
-                  <small className={styles.cardHint}>{favoritesRemaining} espaço{favoritesRemaining === 1 ? "" : "s"} disponível{favoritesRemaining === 1 ? "" : "eis"}</small>
+                  <small className={styles.cardHint}>{favoritesRemaining} {favoritesRemaining === 1 ? "espaço disponível" : "espaços disponíveis"}</small>
                 </article>
 
                 <article className={styles.summaryCard}>
                   <div className={styles.cardIcon}><Star size={18} aria-hidden="true" /></div>
                   <p>Plano atual</p>
                   <strong className={styles.plan}>{data.plan}</strong>
-                  <small className={styles.cardHint}>Plano essencial</small>
+                  <small className={styles.cardHint}>{data.plan === "Plus" ? "Limites ampliados" : "Plano essencial"}</small>
                 </article>
               </section>
 
@@ -200,8 +216,8 @@ export default function DashboardPage() {
                   </div>
                   {data.favorites.length === 0 ? (
                     <div className={styles.emptyState}><Heart size={27} aria-hidden="true" /><h3>Nenhuma favorita ainda</h3><p>Quando você favoritar uma ferramenta, ela aparecerá aqui.</p><Link href="/#ferramentas" className={styles.primaryLink}>Explorar ferramentas</Link></div>
-                  ) : <div className={styles.favoriteQuickList}>{data.favorites.slice(0, 3).map((favorite) => <Link key={favorite} href={TOOL_CATALOG[favorite]?.href ?? "/dashboard/ferramentas-favoritas"} className={styles.favoriteCard}><span className={styles.favoriteIcon}>{TOOL_CATALOG[favorite]?.icon ?? "✨"}</span><span>{TOOL_CATALOG[favorite]?.name ?? favorite}</span><ChevronRight size={15} aria-hidden="true" /></Link>)}</div>}
-                  <p className={styles.limitNote}><Heart size={15} aria-hidden="true" /> Você ainda pode adicionar {favoritesRemaining} ferramenta{favoritesRemaining === 1 ? "" : "s"}.</p>
+                  ) : <div className={styles.favoriteQuickList}>{data.favorites.slice(0, 3).map((favorite) => <Link key={favorite} href={TOOL_CATALOG[favorite]?.href ?? "/dashboard/ferramentas-favoritas"} className={styles.favoriteCard}><span className={styles.favoriteIcon}><ToolIcon toolId={favorite} size={16} /></span><span>{TOOL_CATALOG[favorite]?.name ?? favorite}</span><ChevronRight size={15} aria-hidden="true" /></Link>)}</div>}
+                  <p className={styles.limitNote}><Heart size={15} aria-hidden="true" /> {favoritesRemaining === 0 ? "Você atingiu o limite do seu plano." : `Você ainda pode adicionar ${favoritesRemaining} ferramenta${favoritesRemaining === 1 ? "" : "s"}.`}</p>
                 </section>
 
                 <section className={styles.panel} aria-labelledby="saved-title">

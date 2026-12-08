@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, Heart, LoaderCircle, Trash2 } from "lucide-react";
 import DashboardNavigation from "../../../components/DashboardNavigation";
+import ToolIcon from "../../../components/ToolIcon";
 import { getSupabaseClient } from "../../../lib/supabase/client";
 import { FAVORITES_TABLE } from "../../../lib/favorites/config";
 import { TOOL_CATALOG } from "../../../lib/favorites/catalog";
@@ -62,7 +63,11 @@ export default function FavoriteToolsPage() {
       setIsLoading(false);
     }
 
-    loadFavorites();
+    loadFavorites().catch(() => {
+      if (!isMounted) return;
+      setMessage("Não foi possível carregar seus favoritos. Tente novamente.");
+      setIsLoading(false);
+    });
     return () => {
       isMounted = false;
     };
@@ -123,7 +128,7 @@ export default function FavoriteToolsPage() {
               <div className={styles.emptyState}>
                 <div className={styles.emptyIcon}><Heart size={25} aria-hidden="true" /></div>
                 <h3>{isDatabaseReady ? "Você ainda não tem favoritos" : "Favoritos ainda não configurados"}</h3>
-                <p>{isDatabaseReady ? "Marque o coração nas suas ferramentas preferidas para encontrá-las aqui." : "Quando a tabela de favoritos estiver ativa, suas ferramentas aparecerão aqui automaticamente."}</p>
+                <p>{isDatabaseReady ? "Marque a estrela nas suas ferramentas preferidas para encontrá-las aqui." : "Quando a tabela de favoritos estiver ativa, suas ferramentas aparecerão aqui automaticamente."}</p>
                 <Link href="/#ferramentas" className={styles.primaryLink}>Explorar ferramentas <ArrowUpRight size={15} aria-hidden="true" /></Link>
               </div>
             ) : (
@@ -131,7 +136,7 @@ export default function FavoriteToolsPage() {
                 <div className={styles.tableHeader} role="row"><span role="columnheader">Ferramenta</span><span role="columnheader">Categoria</span><span role="columnheader">Ações</span></div>
                 {favoriteItems.map(({ tool_id: slug, tool }) => tool ? (
                   <div className={styles.tableRow} role="row" key={slug}>
-                    <div className={styles.toolName} role="cell"><span className={styles.toolIcon} aria-hidden="true">{tool.icon}</span><strong>{tool.name}</strong></div>
+                    <div className={styles.toolName} role="cell"><span className={styles.toolIcon}><ToolIcon toolId={slug} size={16} /></span><strong>{tool.name}</strong></div>
                     <span className={styles.category} role="cell">{tool.category}</span>
                     <div className={styles.actions} role="cell">
                       <Link href={tool.href} className={styles.openLink}>Abrir <ArrowUpRight size={15} aria-hidden="true" /></Link>

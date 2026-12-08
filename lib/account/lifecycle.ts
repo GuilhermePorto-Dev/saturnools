@@ -1,3 +1,4 @@
+import "server-only";
 import { getSupabaseAdmin } from "../supabase/admin";
 
 export type AccountLifecycle = {
