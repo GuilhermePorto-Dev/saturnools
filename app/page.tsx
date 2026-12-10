@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Orbit, Rocket } from "lucide-react";
+import AccountCallToAction from "../components/AccountCallToAction";
 import Navbar from "../components/Navbar";
 import ToolIcon from "../components/ToolIcon";
 import { TOOL_CATALOG } from "../lib/favorites/catalog";
@@ -36,7 +37,7 @@ export default function Home() {
         </p>
         <div className={styles.heroActions}>
           <a href="#ferramentas" className={styles.primaryButton}>Explorar ferramentas</a>
-          <Link href="/cadastre-se" className={styles.secondaryButton}>Criar conta</Link>
+          <AccountCallToAction className={styles.secondaryButton} signUpLabel="Criar conta" />
         </div>
       </section>
 
@@ -98,7 +99,7 @@ export default function Home() {
         <Rocket size={30} aria-hidden="true" />
         <h2>Entre em órbita!</h2>
         <p>Receba novidades, novas ferramentas e atualizações do SATURNOOLS.</p>
-        <Link href="/cadastre-se" className={styles.primaryButton}>Cadastre-se</Link>
+        <AccountCallToAction className={styles.primaryButton} signUpLabel="Cadastre-se" />
       </section>
 
       <footer className={styles.footer}>
